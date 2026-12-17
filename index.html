@@ -592,6 +592,37 @@
           <div id="aliasesList" class="flex flex-wrap gap-2"></div>
         </section>
 
+        <!-- Recurring 2-Hour Check-in Notifications -->
+        <section id="checkinsSettingsCard" class="app-surface rounded-3xl p-4 sm:p-5 space-y-3 border border-amber-500/30">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <i data-lucide="bell-ring" class="w-5 h-5 text-amber-400"></i>
+              <h3 class="text-lg font-extrabold">تذكيرات المتابعة الدورية (عشان مفيش حاجة تقع منك)</h3>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="enableBrowserNotifBtn" class="app-elevated px-3 py-1.5 rounded-xl text-xs font-bold hover:border-emerald-400">تفعيل إشعارات الجهاز</button>
+              <button type="button" id="testCheckinNowBtn" class="px-3 py-1.5 rounded-xl text-xs font-extrabold text-black bg-amber-400 hover:bg-amber-300">جرّب الإشعار دلوقتي</button>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-sm">
+            <label class="flex items-center gap-2 font-bold">
+              <span class="app-muted">كل:</span>
+              <input id="checkinIntervalInput" type="number" min="15" max="480" step="15" class="app-input w-20 rounded-xl px-3 py-1.5 text-center font-extrabold" />
+              <span class="app-muted">دقيقة (120 = ساعتين)</span>
+            </label>
+            <label class="flex items-center gap-2 font-bold cursor-pointer">
+              <input id="checkinWorkHoursToggle" type="checkbox" class="w-4 h-4 accent-amber-400" />
+              <span>أثناء مواعيد الشغل بس (9 ص – 7 م)</span>
+            </label>
+          </div>
+          <form id="addCheckinForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <input id="newCheckinText" type="text" placeholder="ضيف سؤال متابعة جديد (مثلاً: راجعت الخزنة؟)" class="app-input sm:col-span-6 rounded-xl px-3.5 py-2 text-sm font-semibold" />
+            <select id="newCheckinDept" class="app-input sm:col-span-4 rounded-xl px-3 py-2 text-sm font-bold"></select>
+            <button type="submit" class="sm:col-span-2 rounded-xl py-2 px-3 text-sm font-extrabold text-black bg-amber-400">إضافة</button>
+          </form>
+          <div id="checkinsList" class="space-y-2"></div>
+        </section>
+
         <!-- Gemini AI Comprehensive Assistant Settings -->
         <section class="app-surface rounded-3xl p-4 sm:p-5 space-y-3 border border-purple-500/30">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -865,6 +896,28 @@
     </div>
   </div>
 
+  <!-- 2-HOUR CHECK-IN MODAL -->
+  <div id="checkinModal" class="hidden fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm" role="dialog" aria-modal="true">
+    <div class="app-surface w-full max-w-lg rounded-3xl p-5 space-y-4 border border-amber-400/50">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-amber-400/20 text-amber-400 flex items-center justify-center">
+            <i data-lucide="bell-ring" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="text-lg font-black">وقفة متابعة سريعة</h2>
+            <p class="text-xs app-muted">راجع دول دلوقتي عشان مفيش حاجة تقع منك</p>
+          </div>
+        </div>
+        <button type="button" id="closeCheckinModalBtn" class="w-9 h-9 rounded-xl app-elevated flex items-center justify-center">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="checkinModalBody" class="space-y-2.5"></div>
+      <button type="button" id="dismissCheckinBtn" class="w-full py-3 rounded-2xl font-extrabold text-white" style="background: linear-gradient(135deg,#10b981,#06b6d4);">تمام — فكرني تاني بعد <span id="checkinNextMinsLabel">120</span> دقيقة</button>
+    </div>
+  </div>
+
   <!-- TOAST -->
   <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[110] px-5 py-3 rounded-2xl text-sm font-extrabold shadow-2xl bg-slate-900 text-white border border-cyan-500/40 max-w-[92vw] text-center"></div>
 
@@ -954,6 +1007,14 @@
         geminiApiKey: '',
         geminiModel: 'gemini-2.5-flash',
         aiEnabled: true,
+        checkinIntervalMins: 120,
+        checkinWorkHoursOnly: true,
+        lastCheckinAt: 0,
+        checkins: [
+          { id: 'ck-1', text: 'دخلت فواتيرك؟', deptId: 'accounts', enabled: true },
+          { id: 'ck-2', text: 'شفت نواقصك؟', deptId: 'warehouse', enabled: true },
+          { id: 'ck-3', text: 'شفت نواقص بضاعة وورقيات ولا لأ؟', deptId: 'procurement', enabled: true }
+        ],
         privateSheetUrl: '',
         workSheetUrl: '',
         departments: [...DEFAULT_DEPARTMENTS],
@@ -1775,6 +1836,178 @@
       } else {
         text.textContent = `تذكير: عندك ${pending.length} مهام غير مكتملة (${ess} ضرورية) — اضغط لمراجعتها.`;
       }
+
+      // 2-hour recurring check-in questions
+      const activeChecks = (state.checkins || []).filter((c) => c.enabled);
+      if (activeChecks.length > 0) {
+        const intervalMs = Math.max(15, Number(state.checkinIntervalMins) || 120) * 60 * 1000;
+        const h = now.getHours();
+        const inWorkHours = !state.checkinWorkHoursOnly || (h >= 9 && h < 19);
+        if (inWorkHours && Date.now() - (Number(state.lastCheckinAt) || 0) >= intervalMs) {
+          triggerCheckinNotification(false);
+        }
+      }
+    }
+
+    // ---- NATIVE ANDROID APK NOTIFICATIONS BRIDGE (Capacitor LocalNotifications) ----
+    async function syncNativeAndroidCheckins(requestPermission = false) {
+      const cap = window.Capacitor;
+      const LN = cap && cap.Plugins && cap.Plugins.LocalNotifications;
+      if (!LN) return false;
+      try {
+        ensureDefaultCheckins();
+        let perm = await LN.checkPermissions();
+        if (perm.display !== 'granted' && requestPermission) {
+          perm = await LN.requestPermissions();
+        }
+        if (perm.display !== 'granted') return false;
+
+        // Cancel previous scheduled check-in IDs (1000..1099)
+        const pending = await LN.getPending();
+        const toCancel = (pending.notifications || []).filter((n) => n.id >= 1000 && n.id < 1100).map((n) => ({ id: n.id }));
+        if (toCancel.length) await LN.cancel({ notifications: toCancel });
+
+        const active = (state.checkins || []).filter((c) => c.enabled);
+        if (!active.length) return true;
+        const bodyText = active.map((c) => c.text).join(' • ');
+        const intervalMins = Math.max(15, Number(state.checkinIntervalMins) || 120);
+        const startHour = state.checkinWorkHoursOnly !== false ? 9 : 0;
+        const endHour = state.checkinWorkHoursOnly !== false ? 19 : 23;
+
+        const notifications = [];
+        let idCounter = 1000;
+        let minuteOfDay = startHour * 60;
+        const endMinute = endHour * 60;
+        while (minuteOfDay <= endMinute && idCounter < 1099) {
+          const hour = Math.floor(minuteOfDay / 60);
+          const minute = minuteOfDay % 60;
+          notifications.push({
+            id: idCounter++,
+            title: 'وقفة متابعة سريعة',
+            body: bodyText,
+            schedule: { on: { hour, minute }, repeats: true, allowWhileIdle: true },
+            sound: undefined
+          });
+          minuteOfDay += intervalMins;
+        }
+        if (notifications.length) {
+          await LN.schedule({ notifications });
+        }
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function ensureDefaultCheckins() {
+      if (!Array.isArray(state.checkins) || state.checkins.length === 0) {
+        state.checkins = [
+          { id: 'ck-1', text: 'دخلت فواتيرك؟', deptId: 'accounts', enabled: true },
+          { id: 'ck-2', text: 'شفت نواقصك؟', deptId: 'warehouse', enabled: true },
+          { id: 'ck-3', text: 'شفت نواقص بضاعة وورقيات ولا لأ؟', deptId: 'procurement', enabled: true }
+        ];
+      }
+      if (!state.checkinIntervalMins) state.checkinIntervalMins = 120;
+      if (state.checkinWorkHoursOnly === undefined) state.checkinWorkHoursOnly = true;
+    }
+
+    function renderCheckinsSettings() {
+      ensureDefaultCheckins();
+      const intIn = document.getElementById('checkinIntervalInput');
+      const whChk = document.getElementById('checkinWorkHoursToggle');
+      const deptSel = document.getElementById('newCheckinDept');
+      const listEl = document.getElementById('checkinsList');
+      if (intIn && !intIn.matches(':focus')) intIn.value = state.checkinIntervalMins;
+      if (whChk) whChk.checked = state.checkinWorkHoursOnly !== false;
+      if (deptSel) {
+        deptSel.innerHTML = state.departments.map((d) => `<option value="${d.id}">${escapeHtml(d.name)}</option>`).join('');
+      }
+      if (!listEl) return;
+      listEl.innerHTML = state.checkins.map((c) => {
+        const dName = state.departments.find((d) => d.id === c.deptId)?.name || 'عام';
+        return `
+          <div class="app-elevated rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+            <label class="flex items-center gap-2.5 flex-1 cursor-pointer">
+              <input type="checkbox" data-ck-toggle="${c.id}" ${c.enabled ? 'checked' : ''} class="w-4 h-4 accent-amber-400" />
+              <span class="font-bold text-sm ${c.enabled ? '' : 'line-through app-muted'}">${escapeHtml(c.text)}</span>
+              <span class="text-xs app-muted">(${escapeHtml(dName)})</span>
+            </label>
+            <button type="button" data-ck-del="${c.id}" class="text-rose-400 hover:text-rose-300 text-xs font-bold px-2 py-1">حذف</button>
+          </div>
+        `;
+      }).join('');
+      listEl.querySelectorAll('[data-ck-toggle]').forEach((el) => {
+        el.addEventListener('change', () => {
+          const item = state.checkins.find((x) => x.id === el.dataset.ckToggle);
+          if (item) { item.enabled = el.checked; saveState(); renderCheckinsSettings(); syncNativeAndroidCheckins(false); }
+        });
+      });
+      listEl.querySelectorAll('[data-ck-del]').forEach((el) => {
+        el.addEventListener('click', () => {
+          state.checkins = state.checkins.filter((x) => x.id !== el.dataset.ckDel);
+          saveState(); renderCheckinsSettings();
+        });
+      });
+    }
+
+    function triggerCheckinNotification(isManualTest = false) {
+      ensureDefaultCheckins();
+      const active = state.checkins.filter((c) => c.enabled);
+      if (!active.length) return;
+      if (!isManualTest) {
+        state.lastCheckinAt = Date.now();
+        saveState();
+      }
+      const summaryLines = active.map((c) => c.text).join(' • ');
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try {
+          new Notification('وقفة متابعة سريعة', {
+            body: summaryLines,
+            tag: 'admin-hub-checkin',
+            renotify: true
+          });
+        } catch (e) {}
+      }
+      const body = document.getElementById('checkinModalBody');
+      document.getElementById('checkinNextMinsLabel').textContent = state.checkinIntervalMins || 120;
+      body.innerHTML = active.map((c) => `
+        <div id="ckRow-${c.id}" class="app-elevated rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
+          <span class="font-extrabold text-sm sm:text-base">${escapeHtml(c.text)}</span>
+          <div class="flex items-center gap-1.5">
+            <button type="button" data-ck-done="${c.id}" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">تمام عملتها</button>
+            <button type="button" data-ck-task="${c.id}" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-amber-500/20 text-amber-400 border border-amber-500/30">لسه — حوّلها مهمة</button>
+          </div>
+        </div>
+      `).join('');
+
+      body.querySelectorAll('[data-ck-done]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const row = document.getElementById(`ckRow-${btn.dataset.ckDone}`);
+          if (row) { row.style.opacity = '0.45'; btn.textContent = 'اتسجلت ✅'; btn.disabled = true; }
+        });
+      });
+      body.querySelectorAll('[data-ck-task]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const ck = state.checkins.find((x) => x.id === btn.dataset.ckTask);
+          if (!ck) return;
+          const title = ck.text.replace(/[؟?]/g, '').trim();
+          state.tasks.unshift({
+            id: `tk-${Date.now()}`, title,
+            deptId: ck.deptId || 'accounts',
+            priority: 'essential',
+            supplier: '', status: 'pending',
+            date: todayKey(), time: '', note: 'تم تحويلها من تذكير المتابعة', createdAt: Date.now()
+          });
+          saveState(); renderTasks();
+          showToast(`تمت إضافة مهمة: ${title}`);
+          btn.textContent = 'اتضافت مهمة'; btn.disabled = true;
+        });
+      });
+      document.getElementById('checkinModal').classList.remove('hidden');
+      if (window.lucide) window.lucide.createIcons({ nodes: [document.getElementById('checkinModal')] });
+      if (typeof speakArabic === 'function') {
+        speakArabic(`وقفة متابعة سريعة: ${active.map((c) => c.text).join(' ')}`);
+      }
     }
 
     // ---- SMART ARABIC NORMALIZER, ALIASES & FUZZY MATCHER ----
@@ -2323,64 +2556,6 @@
         state.ttsEnabled = a.enabled;
         saveState();
         updateTtsButtonUI();
-    updateAiStatusUI();
-
-    document.getElementById('toggleAiKeyVisBtn')?.addEventListener('click', () => {
-      const inp = document.getElementById('geminiApiKeyInput');
-      if (inp) inp.type = inp.type === 'password' ? 'text' : 'password';
-    });
-    document.getElementById('saveAiKeyBtn')?.addEventListener('click', () => {
-      state.geminiApiKey = (document.getElementById('geminiApiKeyInput')?.value || '').trim();
-      state.geminiModel = document.getElementById('geminiModelSelect')?.value || 'gemini-2.5-flash';
-      state.aiEnabled = document.getElementById('aiEnabledToggle')?.checked !== false;
-      saveState();
-      updateAiStatusUI();
-      showToast(isAiActive() ? 'تم تفعيل الذكاء الاصطناعي الشامل بنجاح' : 'تم حفظ الإعدادات');
-    });
-    document.getElementById('aiEnabledToggle')?.addEventListener('change', (e) => {
-      state.aiEnabled = e.target.checked;
-      saveState();
-      updateAiStatusUI();
-    });
-    document.getElementById('testAiKeyBtn')?.addEventListener('click', async () => {
-      const k = (document.getElementById('geminiApiKeyInput')?.value || '').trim();
-      if (!k) { showToast('حط مفتاح Gemini API الأول'); return; }
-      state.geminiApiKey = k;
-      state.geminiModel = document.getElementById('geminiModelSelect')?.value || 'gemini-2.5-flash';
-      saveState();
-      showToast('جاري اختبار الاتصال بـ Gemini...');
-      try {
-        const res = await callGeminiJSON([{ text: 'قل مرحباً باختصار في JSON باسم reply' }], 'أعد JSON فقط: {"reply":"مرحباً"}');
-        updateAiStatusUI();
-        showToast(`الاتصال شغال بنجاح: ${res.reply || 'تمام'}`);
-        speakArabic('الاتصال بالذكاء الاصطناعي شغال ومستعد أساعدك');
-      } catch (e) {
-        showToast(`فشل الاختبار (${e.message}) — راجع المفتاح`);
-      }
-    });
-
-    document.getElementById('scanQuoteImageBtn')?.addEventListener('click', () => {
-      unlockTTS();
-      document.getElementById('quoteImageInput')?.click();
-    });
-    document.getElementById('quoteImageInput')?.addEventListener('change', (e) => {
-      const f = e.target.files?.[0];
-      if (f) scanQuoteImageWithAI(f);
-      e.target.value = '';
-    });
-    document.getElementById('closeImageScanBtn')?.addEventListener('click', () => document.getElementById('imageScanModal').classList.add('hidden'));
-    document.getElementById('cancelImageScanBtn')?.addEventListener('click', () => document.getElementById('imageScanModal').classList.add('hidden'));
-    document.getElementById('commitImageScanBtn')?.addEventListener('click', () => {
-      const sup = (document.getElementById('imageScanSupplier')?.value || '').trim() || 'مورد غير محدد';
-      const chosen = pendingScannedRows.filter((r) => r.selected && r.item && r.price > 0);
-      if (!chosen.length) { showToast('اختار صنف واحد على الأقل'); return; }
-      chosen.forEach((r) => {
-        commitQuote({ date: todayKey(), item: r.item, supplier: sup, price: r.price, priceType: r.priceType, pack: r.pack, note: r.note || 'من صورة' });
-      });
-      document.getElementById('imageScanModal').classList.add('hidden');
-      showToast(`تم حفظ ${chosen.length} عرض سعر من الصورة`);
-      speakArabic(`تمام، حفظتلك ${chosen.length} عرض سعر من الصورة`);
-    });
         if (a.enabled) speakArabic('تمام، شغلت الرد الصوتي', true);
       } else if (a.kind === 'open_guide') document.getElementById('voiceGuideModal').classList.remove('hidden');
       else if (a.kind === 'set_theme') applyTheme(a.theme);
@@ -3436,6 +3611,109 @@ function doPost(e) {
       window.speechSynthesis.onvoiceschanged = () => getBestArabicVoice();
     }
     updateTtsButtonUI();
+    updateAiStatusUI();
+    renderCheckinsSettings();
+
+    document.getElementById('checkinIntervalInput')?.addEventListener('change', (e) => {
+      state.checkinIntervalMins = Math.max(15, Math.min(480, Number(e.target.value) || 120));
+      saveState(); syncNativeAndroidCheckins(false); showToast(`هفكرك كل ${state.checkinIntervalMins} دقيقة`);
+    });
+    document.getElementById('checkinWorkHoursToggle')?.addEventListener('change', (e) => {
+      state.checkinWorkHoursOnly = e.target.checked;
+      saveState();
+    });
+    document.getElementById('addCheckinForm')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const txt = (document.getElementById('newCheckinText')?.value || '').trim();
+      const deptId = document.getElementById('newCheckinDept')?.value || 'accounts';
+      if (!txt) return;
+      ensureDefaultCheckins();
+      state.checkins.push({ id: `ck-${Date.now()}`, text: txt, deptId, enabled: true });
+      document.getElementById('newCheckinText').value = '';
+      saveState(); renderCheckinsSettings(); showToast('تمت إضافة سؤال المتابعة');
+    });
+    document.getElementById('enableBrowserNotifBtn')?.addEventListener('click', async () => {
+      if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications) {
+        const ok = await syncNativeAndroidCheckins(true);
+        showToast(ok ? 'تم تفعيل إشعارات أندرويد الأصلية كل ' + (state.checkinIntervalMins || 120) + ' دقيقة' : 'اسمح بإذن الإشعارات من إعدادات الموبايل');
+        return;
+      }
+      if (!('Notification' in window)) { showToast('المتصفح لا يدعم الإشعارات'); return; }
+      Notification.requestPermission().then((perm) => {
+        showToast(perm === 'granted' ? 'تم تفعيل إشعارات الجهاز بنجاح' : 'تم رفض إذن الإشعارات');
+      });
+    });
+    document.getElementById('testCheckinNowBtn')?.addEventListener('click', () => {
+      if (typeof unlockTTS === 'function') unlockTTS();
+      triggerCheckinNotification(true);
+    });
+    document.getElementById('closeCheckinModalBtn')?.addEventListener('click', () => document.getElementById('checkinModal').classList.add('hidden'));
+    document.getElementById('dismissCheckinBtn')?.addEventListener('click', () => {
+      state.lastCheckinAt = Date.now(); saveState();
+      document.getElementById('checkinModal').classList.add('hidden');
+      showToast(`تمام — هفكرك تاني بعد ${state.checkinIntervalMins || 120} دقيقة`);
+    });
+
+    document.getElementById('toggleAiKeyVisBtn')?.addEventListener('click', () => {
+      const inp = document.getElementById('geminiApiKeyInput');
+      if (inp) inp.type = inp.type === 'password' ? 'text' : 'password';
+    });
+    document.getElementById('saveAiKeyBtn')?.addEventListener('click', () => {
+      state.geminiApiKey = (document.getElementById('geminiApiKeyInput')?.value || '').trim();
+      state.geminiModel = document.getElementById('geminiModelSelect')?.value || 'gemini-2.5-flash';
+      state.aiEnabled = document.getElementById('aiEnabledToggle')?.checked !== false;
+      saveState();
+      updateAiStatusUI();
+      showToast(isAiActive() ? 'تم تفعيل الذكاء الاصطناعي الشامل بنجاح' : 'تم حفظ الإعدادات');
+    });
+    document.getElementById('aiEnabledToggle')?.addEventListener('change', (e) => {
+      state.aiEnabled = e.target.checked;
+      saveState();
+      updateAiStatusUI();
+    });
+    document.getElementById('testAiKeyBtn')?.addEventListener('click', async () => {
+      const k = (document.getElementById('geminiApiKeyInput')?.value || '').trim();
+      if (!k) { showToast('حط مفتاح Gemini API الأول'); return; }
+      state.geminiApiKey = k;
+      state.geminiModel = document.getElementById('geminiModelSelect')?.value || 'gemini-2.5-flash';
+      saveState();
+      showToast('جاري اختبار الاتصال بـ Gemini...');
+      try {
+        const res = await callGeminiJSON([{ text: 'قل مرحباً باختصار في JSON باسم reply' }], 'أعد JSON فقط: {"reply":"مرحباً"}');
+        updateAiStatusUI();
+        showToast(`الاتصال شغال بنجاح: ${res.reply || 'تمام'}`);
+        speakArabic('الاتصال بالذكاء الاصطناعي شغال ومستعد أساعدك');
+      } catch (e) {
+        showToast(`فشل الاختبار (${e.message}) — راجع المفتاح`);
+      }
+    });
+
+    document.getElementById('scanQuoteImageBtn')?.addEventListener('click', () => {
+      unlockTTS();
+      document.getElementById('quoteImageInput')?.click();
+    });
+    document.getElementById('quoteImageInput')?.addEventListener('change', (e) => {
+      const f = e.target.files?.[0];
+      if (f) scanQuoteImageWithAI(f);
+      e.target.value = '';
+    });
+    document.getElementById('closeImageScanBtn')?.addEventListener('click', () => document.getElementById('imageScanModal').classList.add('hidden'));
+    document.getElementById('cancelImageScanBtn')?.addEventListener('click', () => document.getElementById('imageScanModal').classList.add('hidden'));
+    document.getElementById('commitImageScanBtn')?.addEventListener('click', () => {
+      const sup = (document.getElementById('imageScanSupplier')?.value || '').trim() || 'مورد غير محدد';
+      const chosen = pendingScannedRows.filter((r) => r.selected && r.item && r.price > 0);
+      if (!chosen.length) { showToast('اختار صنف واحد على الأقل'); return; }
+      chosen.forEach((r) => {
+        commitQuote({ date: todayKey(), item: r.item, supplier: sup, price: r.price, priceType: r.priceType, pack: r.pack, note: r.note || 'من صورة' });
+      });
+      document.getElementById('imageScanModal').classList.add('hidden');
+      showToast(`تم حفظ ${chosen.length} عرض سعر من الصورة`);
+      speakArabic(`تمام، حفظتلك ${chosen.length} عرض سعر من الصورة`);
+    });
+    document.getElementById('checkinModal')?.addEventListener('click', (e) => {
+      if (e.target.id === 'checkinModal') document.getElementById('checkinModal').classList.add('hidden');
+    });
+
     document.getElementById('voiceGuideBtn').addEventListener('click', () => document.getElementById('voiceGuideModal').classList.remove('hidden'));
     document.getElementById('closeVoiceGuideBtn').addEventListener('click', () => document.getElementById('voiceGuideModal').classList.add('hidden'));
     document.getElementById('voiceGuideModal').addEventListener('click', (e) => {
