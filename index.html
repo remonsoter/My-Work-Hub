@@ -1346,11 +1346,19 @@
       return state.quotes.filter((q) => q.item.trim().toLowerCase() === itemName.trim().toLowerCase() && q.date >= cutoff);
     }
 
-    function evaluatePriceRating(itemName, unitPrice) {
+    function evaluatePriceRating(itemName, unitPrice, quoteDate = null) {
       const hist = getItemHistory(itemName, 30);
-      if (hist.length === 0) return { label: 'جديد', color: '#38bdf8', desc: 'أول سعر خلال آخر 30 يوم' };
+      if (hist.length === 0) {
+        if (quoteDate) {
+          const daysOld = Math.floor((Date.now() - new Date(quoteDate + 'T00:00:00').getTime()) / 86400000);
+          if (daysOld > 30) {
+            return { label: `قديم (${daysOld} يوم)`, color: '#94a3b8', desc: 'أقدم من آخر 30 يوم — خارج فترة التقييم' };
+          }
+        }
+        return { label: 'أول سعر', color: '#38bdf8', desc: 'أول سعر خلال آخر 30 يوم' };
+      }
       const prices = hist.map((q) => q.unitPrice).filter((p) => p > 0);
-      if (prices.length === 0) return { label: 'جديد', color: '#38bdf8', desc: 'أول سعر مسجل' };
+      if (prices.length === 0) return { label: 'أول سعر', color: '#38bdf8', desc: 'أول سعر مسجل' };
       const minP = Math.min(...prices);
       const avgP = prices.reduce((a, b) => a + b, 0) / prices.length;
       const diffFromMin = minP > 0 ? ((unitPrice - minP) / minP) * 100 : 0;
@@ -1440,7 +1448,7 @@
         </div>
         <div class="space-y-2">
           ${sorted.map((r, i) => {
-            const rating = evaluatePriceRating(r.item, r.unitPrice);
+            const rating = evaluatePriceRating(r.item, r.unitPrice, r.date);
             return `
               <div class="app-elevated rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
                 <div class="font-bold text-sm">
@@ -1474,7 +1482,7 @@
         return;
       }
       container.innerHTML = rows.map((r) => {
-        const rating = evaluatePriceRating(r.item, r.unitPrice);
+        const rating = evaluatePriceRating(r.item, r.unitPrice, r.date);
         return `
           <div class="app-elevated rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
             <div class="min-w-0 flex-1">
@@ -1784,7 +1792,7 @@
       // Quotes rating pie
       let good = 0, mid = 0, exp = 0;
       state.quotes.forEach((q) => {
-        const r = evaluatePriceRating(q.item, q.unitPrice).label;
+        const r = evaluatePriceRating(q.item, q.unitPrice, q.date).label;
         if (r === 'حلو جداً') good++;
         else if (r === 'وسط') mid++;
         else if (r === 'غالي') exp++;
