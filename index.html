@@ -639,8 +639,9 @@
               <button type="button" id="toggleAiKeyVisBtn" title="إظهار / إخفاء" class="app-elevated px-3 rounded-xl flex items-center justify-center"><i data-lucide="eye" class="w-4 h-4"></i></button>
             </div>
             <select id="geminiModelSelect" class="app-input rounded-xl px-3 py-2.5 text-sm font-bold">
-              <option value="gemini-2.5-flash">gemini-2.5-flash (الأفضل والأسرع)</option>
-              <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (اقتصادي)</option>
+              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (الافتراضي والأحدث)</option>
+              <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
+              <option value="gemini-2.5-flash">gemini-2.5-flash</option>
             </select>
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
@@ -1005,7 +1006,7 @@
         reminderMins: 60,
         ttsEnabled: true,
         geminiApiKey: '',
-        geminiModel: 'gemini-2.5-flash',
+        geminiModel: 'gemini-3.5-flash-lite',
         aiEnabled: true,
         checkinIntervalMins: 120,
         checkinWorkHoursOnly: true,
@@ -2828,7 +2829,7 @@
       const modSel = document.getElementById('geminiModelSelect');
       const enChk = document.getElementById('aiEnabledToggle');
       if (keyIn && !keyIn.matches(':focus')) keyIn.value = state.geminiApiKey || '';
-      if (modSel) modSel.value = state.geminiModel || 'gemini-2.5-flash';
+      if (modSel) modSel.value = state.geminiModel || 'gemini-3.5-flash-lite';
       if (enChk) enChk.checked = state.aiEnabled !== false;
       if (!pill) return;
       if (isAiActive()) {
@@ -2893,9 +2894,13 @@
         .filter((m) => (m.supportedGenerationMethods || []).includes('generateContent'))
         .map((m) => String(m.name || '').replace(/^models\//, ''))
         .filter((n) => n.startsWith('gemini') && !/embedding|imagen|veo|tts|audio|live|aqa|robotics|computer/i.test(n));
-      // Sort preferring newest flash models
+      // Sort preferring newest flash models (parse actual version number!)
       models.sort((a, b) => {
-        const score = (x) => (/flash/i.test(x) ? 100 : 0) + (/2\.5|3\.0|3\.|2\.0/.test(x) ? 30 : 0) - (/lite/i.test(x) ? 5 : 0) - (/preview|exp/i.test(x) ? 10 : 0);
+        const score = (x) => {
+          const vm = x.match(/gemini-(\d+(?:\.\d+)?)/i);
+          const ver = vm ? parseFloat(vm[1]) : 0;
+          return (ver * 100) + (/flash/i.test(x) ? 40 : 0) - (/preview|exp/i.test(x) ? 15 : 0);
+        };
         return score(b) - score(a);
       });
       const sel = document.getElementById('geminiModelSelect');
@@ -2908,7 +2913,7 @@
     async function callGeminiJSON(parts, systemInstruction, retried = false) {
       const apiKey = String(state.geminiApiKey || '').trim();
       if (!apiKey) throw new Error('no_api_key');
-      const model = (state.geminiModel || 'gemini-2.5-flash').replace(/^models\//, '');
+      const model = (state.geminiModel || 'gemini-3.5-flash-lite').replace(/^models\//, '');
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
       const res = await fetch(url, {
         method: 'POST',
@@ -2929,12 +2934,23 @@
           if (j?.error?.message) errMsg = j.error.message;
         } catch (e) {}
         if (res.status === 404 && !retried) {
-          const liveModels = await discoverAvailableGeminiModels(apiKey);
-          if (liveModels.length > 0) {
-            state.geminiModel = liveModels[0];
+          const sugMatch = errMsg.match(/models\/(gemini-[\w.\-]+)/i);
+          const suggested = sugMatch ? sugMatch[1] : null;
+          let fallback = suggested;
+          if (!fallback) {
+            const liveModels = await discoverAvailableGeminiModels(apiKey);
+            fallback = liveModels.find((m) => m !== model) || liveModels[0];
+          }
+          if (fallback && fallback !== model) {
+            state.geminiModel = fallback;
             saveState();
             const sel = document.getElementById('geminiModelSelect');
-            if (sel) sel.value = state.geminiModel;
+            if (sel) {
+              if (![...sel.options].some((o) => o.value === fallback)) {
+                sel.insertAdjacentHTML('afterbegin', `<option value="${escapeHtml(fallback)}">${escapeHtml(fallback)}</option>`);
+              }
+              sel.value = fallback;
+            }
             return callGeminiJSON(parts, systemInstruction, true);
           }
         }
