@@ -1,0 +1,3496 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="amoled">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="مركز الإدارة" />
+  <link rel="manifest" href="manifest.json" />
+  <title>مركز الإدارة اليومي — المهام والأسعار والبصمة</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root, [data-theme="amoled"] {
+      --bg-page: #000000;
+      --bg-surface: #0a0a0d;
+      --bg-elevated: #121218;
+      --bg-input: #0e0e14;
+      --border: #262633;
+      --text-main: #ffffff;
+      --text-muted: #9ca3af;
+      --text-soft: #6b7280;
+      --shadow-card: 0 0 0 1px rgba(255,255,255,0.06);
+      --accent-glow: 0 0 24px rgba(34,211,238,0.28);
+      --nav-bg: rgba(5,5,8,0.94);
+    }
+    [data-theme="dark"] {
+      --bg-page: #0f172a;
+      --bg-surface: #1e293b;
+      --bg-elevated: #273549;
+      --bg-input: #0f172a;
+      --border: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-soft: #64748b;
+      --shadow-card: 0 4px 18px rgba(0,0,0,0.28);
+      --accent-glow: 0 8px 24px rgba(14,165,233,0.28);
+      --nav-bg: rgba(15,23,42,0.94);
+    }
+    [data-theme="light"] {
+      --bg-page: #f4f5f7;
+      --bg-surface: #ffffff;
+      --bg-elevated: #f8fafc;
+      --bg-input: #f1f5f9;
+      --border: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+      --shadow-card: 0 2px 12px rgba(15,23,42,0.06);
+      --accent-glow: 0 8px 24px rgba(37,99,235,0.22);
+      --nav-bg: rgba(255,255,255,0.96);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-surface { background: var(--bg-surface); border: 1px solid var(--border); box-shadow: var(--shadow-card); }
+    .app-elevated { background: var(--bg-elevated); border: 1px solid var(--border); }
+    .app-input {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-size: 16px;
+    }
+    .app-input::placeholder { color: var(--text-soft); }
+    .app-muted { color: var(--text-muted); }
+    .app-soft { color: var(--text-soft); }
+
+    .dept-card {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .dept-card:hover { transform: translateY(-2px); }
+
+    [data-theme="amoled"] .dept-card {
+      background: #07070a;
+    }
+
+    @keyframes micPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.6), 0 0 24px rgba(236,72,153,0.45); }
+      50% { box-shadow: 0 0 0 14px rgba(239,68,68,0), 0 0 36px rgba(34,211,238,0.65); }
+    }
+    .mic-fab {
+      background: linear-gradient(135deg, #06b6d4 0%, #8b5cf6 52%, #ec4899 100%);
+      box-shadow: 0 8px 28px rgba(139,92,246,0.45);
+    }
+    .mic-fab.listening {
+      background: linear-gradient(135deg, #dc2626 0%, #ec4899 100%);
+      animation: micPulse 1.2s ease-in-out infinite;
+    }
+
+    .bottom-nav {
+      background: var(--nav-bg);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+    }
+    @media (min-width: 1024px) {
+      .side-nav {
+        background: var(--bg-surface);
+        border-left: 1px solid var(--border);
+      }
+    }
+
+    .fade-in { animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid #22d3ee;
+      outline-offset: 2px;
+    }
+
+    .pin-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      border: 2px solid var(--border);
+      transition: all 0.14s ease;
+    }
+    .pin-dot.filled {
+      background: #22d3ee;
+      border-color: #22d3ee;
+      box-shadow: 0 0 12px rgba(34,211,238,0.65);
+    }
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <!-- PIN LOCK SCREEN -->
+  <div id="lockScreen" class="fixed inset-0 z-[100] flex items-center justify-center p-4" style="background: var(--bg-page);">
+    <div class="app-surface w-full max-w-sm rounded-3xl p-6 text-center">
+      <div class="w-16 h-16 rounded-2xl mx-auto mb-3 flex items-center justify-center text-white" style="background: linear-gradient(135deg,#06b6d4,#8b5cf6);">
+        <i data-lucide="shield-check" class="w-8 h-8"></i>
+      </div>
+      <h1 class="text-2xl font-black mb-1">مركز الإدارة اليومي</h1>
+      <p class="app-muted text-sm mb-5">ادخل الرقم السري لفتح التطبيق</p>
+
+      <div id="pinDots" class="flex items-center justify-center gap-2.5 mb-2"></div>
+      <p id="pinError" class="text-red-400 text-sm font-bold min-h-[22px] mb-3"></p>
+
+      <div class="grid grid-cols-3 gap-2.5 mb-4" dir="ltr">
+        <button type="button" data-pin="1" class="app-elevated rounded-2xl h-14 text-2xl font-extrabold hover:border-cyan-400 transition">1</button>
+        <button type="button" data-pin="2" class="app-elevated rounded-2xl h-14 text-2xl font-extrabold hover:border-cyan-400 transition">2</button>
+        <button type="button" data-pin="3" class="app-elevated rounded-2xl h-14 text-2xl font-extrabold hover:border-cyan-400 transition">3</button>
+        <button type="button" data-pin="4" class="app-elevated rounded-2xl h-14 text-2xl font-extrabold hover:border-cyan-400 transition">4</button>
+        <button type="button" data-pin="5" class="app-elevated rounded-2xl h-14 text-2xl font-extrabold hover:border-cyan-400 transition">5</button>
+        <button type="button" data-pin="6" class="app-elevated rounded-2xl h-14 text-2xl font-extrabold hover:border-cyan-400 transition">6</button>
+        <button type="button" data-pin="7" class="app-elevated rounded-2xl h-14 text-2xl font-extrabold hover:border-cyan-400 transition">7</button>
+        <button type="button" data-pin="8" class="app-elevated rounded-2xl h-14 text-2xl font-extrabold hover:border-cyan-400 transition">8</button>
+        <button type="button" data-pin="9" class="app-elevated rounded-2xl h-14 text-2xl font-extrabold hover:border-cyan-400 transition">9</button>
+        <button type="button" id="pinClearBtn" class="app-elevated rounded-2xl h-14 text-sm font-bold text-amber-400 hover:border-amber-400 transition">مسح</button>
+        <button type="button" data-pin="0" class="app-elevated rounded-2xl h-14 text-2xl font-extrabold hover:border-cyan-400 transition">0</button>
+        <button type="button" id="pinBackBtn" class="app-elevated rounded-2xl h-14 flex items-center justify-center text-rose-400 hover:border-rose-400 transition" aria-label="حذف رقم">
+          <i data-lucide="delete" class="w-6 h-6"></i>
+        </button>
+      </div>
+      <p class="app-soft text-xs">تقدر تكتب الأرقام من الكيبورد مباشرة أو تضغط الأزرار</p>
+    </div>
+  </div>
+
+  <!-- MAIN SHELL -->
+  <div id="appShell" class="hidden min-h-screen lg:flex">
+
+    <!-- DESKTOP RIGHT SIDEBAR -->
+    <aside class="side-nav hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 lg:sticky lg:top-0 lg:h-screen p-4 justify-between">
+      <div>
+        <div class="flex items-center gap-3 px-2 py-2 mb-6">
+          <div class="w-11 h-11 rounded-2xl flex items-center justify-center text-white shrink-0" style="background: linear-gradient(135deg,#06b6d4,#8b5cf6,#ec4899);">
+            <i data-lucide="layers" class="w-6 h-6"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="font-black text-base leading-tight">مركز الإدارة</div>
+            <div class="text-xs app-muted">ورقيات · مهام · بصمة</div>
+          </div>
+        </div>
+
+        <nav class="space-y-1.5" id="desktopNav">
+          <button type="button" data-tab="tasks" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl font-bold text-base transition">
+            <i data-lucide="check-square" class="w-5 h-5"></i>
+            <span>المهام اليومية</span>
+          </button>
+          <button type="button" data-tab="quotes" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl font-bold text-base transition">
+            <i data-lucide="badge-dollar-sign" class="w-5 h-5"></i>
+            <span>عروض الأسعار</span>
+          </button>
+          <button type="button" data-tab="orders" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl font-bold text-base transition">
+            <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+            <span>أوردرات اليوم</span>
+          </button>
+          <button type="button" data-tab="attendance" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl font-bold text-base transition">
+            <i data-lucide="fingerprint" class="w-5 h-5"></i>
+            <span>البصمة والمرتب</span>
+          </button>
+          <button type="button" data-tab="reports" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl font-bold text-base transition">
+            <i data-lucide="pie-chart" class="w-5 h-5"></i>
+            <span>التقارير والإعدادات</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="space-y-3 pt-4 border-t" style="border-color: var(--border);">
+        <div class="flex items-center justify-between gap-1.5">
+          <button type="button" data-theme-set="amoled" class="theme-btn flex-1 py-2 rounded-xl text-xs font-bold border transition">أموليد</button>
+          <button type="button" data-theme-set="dark" class="theme-btn flex-1 py-2 rounded-xl text-xs font-bold border transition">دارك</button>
+          <button type="button" data-theme-set="light" class="theme-btn flex-1 py-2 rounded-xl text-xs font-bold border transition">فاتح</button>
+        </div>
+        <button type="button" id="desktopLockBtn" class="w-full app-elevated py-2.5 rounded-xl text-sm font-bold flex items-center justify-center gap-2 hover:border-rose-400 transition">
+          <i data-lucide="lock" class="w-4 h-4"></i>
+          <span>قفل التطبيق</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- CONTENT AREA -->
+    <div class="flex-1 min-w-0 pb-32 lg:pb-14">
+      <!-- Top Bar -->
+      <header class="sticky top-0 z-30 px-4 sm:px-6 py-3 flex items-center justify-between gap-3 border-b" style="background: var(--nav-bg); backdrop-filter: blur(12px); border-color: var(--border);">
+        <div class="min-w-0">
+          <div id="topTitle" class="text-xl sm:text-2xl font-black truncate">المهام اليومية</div>
+          <div id="topDate" class="text-xs sm:text-sm app-muted truncate"></div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" id="mobileThemeCycleBtn" class="lg:hidden app-elevated px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
+            <i data-lucide="palette" class="w-4 h-4 text-cyan-400"></i>
+            <span id="mobileThemeLabel">أموليد</span>
+          </button>
+          <button type="button" id="syncTopBtn" class="app-elevated px-3 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 hover:border-emerald-400 transition">
+            <i data-lucide="cloud" class="w-4 h-4 text-emerald-400"></i>
+            <span class="hidden sm:inline" id="syncBadgeText">مزامنة</span>
+          </button>
+          <button type="button" id="ttsToggleBtn" title="الرد الصوتي (إيربودز / سماعة)" class="app-elevated w-10 h-10 rounded-xl flex items-center justify-center hover:border-emerald-400 transition">
+            <i data-lucide="volume-2" class="w-4 h-4 text-emerald-400"></i>
+          </button>
+          <button type="button" id="voiceGuideBtn" title="دليل الأوامر الصوتية" class="app-elevated w-10 h-10 rounded-xl flex items-center justify-center hover:border-cyan-400 transition">
+            <i data-lucide="help-circle" class="w-4 h-4 text-cyan-400"></i>
+          </button>
+          <button type="button" id="notifToggleBtn" title="التنبيهات" class="app-elevated w-10 h-10 rounded-xl flex items-center justify-center relative hover:border-amber-400 transition">
+            <i data-lucide="bell" class="w-4 h-4"></i>
+            <span id="notifDot" class="hidden absolute top-1.5 left-1.5 w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+          </button>
+          <button type="button" id="mobileLockBtn" class="lg:hidden app-elevated w-10 h-10 rounded-xl flex items-center justify-center" aria-label="قفل">
+            <i data-lucide="lock" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Reminder Banner -->
+      <div id="reminderBanner" class="hidden mx-4 sm:mx-6 mt-4 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-3.5 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <i data-lucide="alarm-clock" class="w-5 h-5 text-amber-400 shrink-0"></i>
+          <div id="reminderBannerText" class="text-sm font-bold text-amber-200 truncate"></div>
+        </div>
+        <button type="button" id="dismissReminderBtn" class="text-xs font-bold px-3 py-1.5 rounded-xl bg-amber-500/20 text-amber-200 hover:bg-amber-500/30 shrink-0">حسناً</button>
+      </div>
+
+      <!-- TAB 1: TASKS -->
+      <main id="tab-tasks" class="tab-panel p-4 sm:p-6 max-w-6xl mx-auto space-y-5 fade-in">
+        <!-- Quick Add Task -->
+        <section class="app-surface rounded-3xl p-4 sm:p-5">
+          <form id="quickTaskForm" class="space-y-3" novalidate>
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <input id="taskTitleInput" type="text" placeholder="اكتب مهمة جديدة بخط واضح أو اضغط المايك تحت..." class="app-input flex-1 rounded-2xl px-4 py-3.5 font-semibold" />
+              <button type="submit" class="px-6 py-3.5 rounded-2xl font-extrabold text-base text-white flex items-center justify-center gap-2 shrink-0" style="background: linear-gradient(135deg,#06b6d4,#3b82f6);">
+                <i data-lucide="plus" class="w-5 h-5"></i>
+                <span>إضافة مهمة</span>
+              </button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              <select id="taskDeptInput" class="app-input rounded-xl px-3 py-2.5 font-bold"></select>
+              <input id="taskSupplierInput" list="suppliersDatalist" placeholder="المورد / الشركة / البراند (اختياري)" class="app-input rounded-xl px-3 py-2.5 font-semibold" />
+              <select id="taskPriorityInput" class="app-input rounded-xl px-3 py-2.5 font-bold">
+                <option value="essential">ضروري جداً</option>
+                <option value="optional">مش ضروري</option>
+              </select>
+              <select id="taskStatusInput" class="app-input rounded-xl px-3 py-2.5 font-bold">
+                <option value="pending">مطلوبة</option>
+                <option value="in_progress">شغّال عليها</option>
+                <option value="waiting">في انتظار المورد</option>
+                <option value="postponed">مؤجلة لبكرة</option>
+                <option value="done">مكتملة</option>
+                <option value="cancelled">ملغية</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <input id="taskNoteInput" type="text" placeholder="ملاحظة / رقم فاتورة / مبلغ (اختياري)" class="app-input sm:col-span-2 rounded-xl px-3 py-2.5 font-semibold" />
+              <input id="taskTimeInput" type="time" class="app-input rounded-xl px-3 py-2.5 font-semibold" />
+            </div>
+          </form>
+        </section>
+
+        <!-- Design #3 AMOLED Colorful Department Cards -->
+        <section>
+          <div class="flex items-center justify-between mb-3 px-1">
+            <h2 class="text-lg font-extrabold">الأقسام</h2>
+            <button type="button" id="showAllDeptsBtn" class="text-sm font-bold text-cyan-400 hover:underline">عرض كل المهام</button>
+          </div>
+          <div id="deptCardsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
+        </section>
+
+        <!-- Filters -->
+        <section class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 app-soft absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input id="taskSearchInput" type="text" placeholder="ابحث باسم المهمة أو المورد..." class="app-input w-full rounded-2xl pr-10 pl-4 py-2.5 font-semibold" />
+          </div>
+          <select id="taskFilterPriority" class="app-input rounded-2xl px-3.5 py-2.5 font-bold">
+            <option value="all">كل الأولويات</option>
+            <option value="essential">ضروري بس</option>
+            <option value="optional">مش ضروري بس</option>
+          </select>
+          <select id="taskFilterStatus" class="app-input rounded-2xl px-3.5 py-2.5 font-bold">
+            <option value="active">النشطة (غير مكتملة)</option>
+            <option value="all">كل الحالات</option>
+            <option value="pending">مطلوبة</option>
+            <option value="in_progress">شغّال عليها</option>
+            <option value="waiting">في انتظار المورد</option>
+            <option value="postponed">مؤجلة</option>
+            <option value="done">مكتملة</option>
+            <option value="cancelled">ملغية</option>
+          </select>
+        </section>
+
+        <!-- Task List -->
+        <section id="tasksList" class="space-y-3"></section>
+      </main>
+
+      <!-- TAB 2: QUOTES & COMPARISON (ورقيات) -->
+      <main id="tab-quotes" class="tab-panel hidden p-4 sm:p-6 max-w-6xl mx-auto space-y-5 fade-in">
+        <!-- Search window strip -->
+        <section class="app-surface rounded-3xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-lg font-extrabold flex items-center gap-2">
+              <i data-lucide="sparkles" class="w-5 h-5 text-cyan-400"></i>
+              <span>عروض أسعار ورقيات</span>
+            </div>
+            <div class="text-sm app-muted">التقييم تلقائي: <span class="text-emerald-400 font-bold">حلو جداً</span> / <span class="text-amber-400 font-bold">وسط</span> / <span class="text-rose-400 font-bold">غالي</span> بناءً على آخر 30 يوم</div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="text-sm font-bold app-muted">مدة البحث:</label>
+            <input id="searchWindowDaysInput" type="number" min="1" max="365" class="app-input w-20 rounded-xl px-3 py-2 text-center font-extrabold" />
+            <span class="text-sm font-bold app-muted">يوم</span>
+            <label class="text-sm font-bold app-muted mr-2">المقارنة القصيرة:</label>
+            <input id="shortWindowDaysInput" type="number" min="1" max="60" class="app-input w-16 rounded-xl px-3 py-2 text-center font-extrabold" />
+            <span class="text-sm font-bold app-muted">يوم</span>
+          </div>
+        </section>
+
+        <!-- Add Quote Form -->
+        <section class="app-surface rounded-3xl p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h2 class="text-lg font-extrabold">تسجيل عرض سعر جديد</h2>
+            <div class="flex items-center gap-2">
+              <input id="quoteImageInput" type="file" accept="image/*" class="hidden" />
+              <button type="button" id="scanQuoteImageBtn" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold text-white flex items-center gap-1.5 shadow-lg hover:opacity-95 transition" style="background: linear-gradient(135deg,#8b5cf6,#ec4899);">
+                <i data-lucide="camera" class="w-4 h-4"></i>
+                <span>قراءة صورة (خط يد / فاتورة)</span>
+              </button>
+            </div>
+          </div>
+          <form id="addQuoteForm" class="space-y-3" novalidate>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <input id="quoteItemInput" list="itemsDatalist" placeholder="اسم الصنف..." class="app-input rounded-2xl px-4 py-3 font-semibold lg:col-span-2" />
+              <input id="quoteSupplierInput" list="suppliersDatalist" placeholder="اسم المورد..." class="app-input rounded-2xl px-4 py-3 font-semibold" />
+              <input id="quoteDateInput" type="date" class="app-input rounded-2xl px-4 py-3 font-semibold" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <input id="quotePriceInput" type="number" step="0.01" placeholder="السعر (ذكي: قطعة أو كرتونة)" class="app-input rounded-2xl px-4 py-3 font-extrabold text-lg" />
+              <select id="quotePriceTypeInput" class="app-input rounded-2xl px-3 py-3 font-bold">
+                <option value="auto">اكتشاف ذكي (قطعة / كرتونة)</option>
+                <option value="carton">سعر كرتونة</option>
+                <option value="unit">سعر قطعة</option>
+              </select>
+              <input id="quotePackInput" type="number" min="1" placeholder="عدد القطع في الكرتونة" class="app-input rounded-2xl px-4 py-3 font-bold" />
+              <button type="submit" class="rounded-2xl py-3 px-5 font-extrabold text-base text-white flex items-center justify-center gap-2" style="background: linear-gradient(135deg,#10b981,#06b6d4);">
+                <i data-lucide="plus-circle" class="w-5 h-5"></i>
+                <span>تسجيل العرض</span>
+              </button>
+            </div>
+            <div id="quoteLivePreview" class="hidden app-elevated rounded-2xl p-3 text-sm font-bold flex flex-wrap items-center justify-between gap-2"></div>
+          </form>
+        </section>
+
+        <!-- Compare Item View -->
+        <section class="app-surface rounded-3xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h2 class="text-lg font-extrabold">بحث ومقارنة الموردين (عرض صنف)</h2>
+            <input id="compareItemInput" list="itemsDatalist" placeholder="اختر صنفاً للمقارنة..." class="app-input rounded-2xl px-4 py-2.5 font-bold sm:w-96" />
+          </div>
+          <div id="compareResultBox"></div>
+        </section>
+
+        <!-- Recent Quotes Table -->
+        <section class="app-surface rounded-3xl p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h2 class="text-lg font-extrabold">آخر عروض الأسعار</h2>
+            <input id="quoteTableFilter" type="text" placeholder="تصفية بالصنف أو المورد..." class="app-input rounded-xl px-3.5 py-2 text-sm font-semibold sm:w-64" />
+          </div>
+          <div id="quotesList" class="space-y-2.5"></div>
+        </section>
+      </main>
+
+      <!-- TAB 3: TODAY'S ORDERS (أوردرات اليوم) -->
+      <main id="tab-orders" class="tab-panel hidden p-4 sm:p-6 max-w-6xl mx-auto space-y-5 fade-in">
+        <section class="app-surface rounded-3xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-black">أوردرات اليوم (مجمّعة لكل مورد)</h2>
+            <p class="text-sm app-muted">انسخ أو ابعت واتساب لكل مورد لوحده مع الإجمالي وميعاد التسليم</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="ordersDateFilter" type="date" class="app-input rounded-xl px-3.5 py-2 font-bold" />
+            <div class="app-elevated rounded-xl px-4 py-2 text-center">
+              <div class="text-xs app-muted">إجمالي اليوم</div>
+              <div id="ordersGrandTotal" class="text-lg font-black text-emerald-400 tabular-nums">0 ج.م</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Add Order Item -->
+        <section class="app-surface rounded-3xl p-4 sm:p-5">
+          <h3 class="text-base font-extrabold mb-3">إضافة بند لأوردر</h3>
+          <form id="addOrderForm" class="space-y-3" novalidate>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <input id="orderSupplierInput" list="suppliersDatalist" placeholder="المورد..." class="app-input rounded-2xl px-4 py-3 font-semibold" />
+              <input id="orderItemInput" list="itemsDatalist" placeholder="الصنف..." class="app-input rounded-2xl px-4 py-3 font-semibold lg:col-span-2" />
+              <input id="orderQtyInput" type="number" min="1" placeholder="الكمية (كرتونة)" class="app-input rounded-2xl px-4 py-3 font-bold" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <input id="orderPriceInput" type="number" step="0.01" placeholder="سعر الكرتونة" class="app-input rounded-2xl px-4 py-3 font-bold" />
+              <input id="orderDeliveryInput" type="text" placeholder="ميعاد التسليم (مثلاً: بكرة 12 ظ)" class="app-input rounded-2xl px-4 py-3 font-semibold" />
+              <label class="flex items-center gap-2 app-elevated rounded-2xl px-3.5 py-3 text-sm font-bold cursor-pointer">
+                <input id="orderCreateTaskCheck" type="checkbox" checked class="w-4 h-4 accent-cyan-500" />
+                <span>أضف مهمة متابعة استلام</span>
+              </label>
+              <button type="submit" class="rounded-2xl py-3 px-5 font-extrabold text-white flex items-center justify-center gap-2" style="background: linear-gradient(135deg,#f59e0b,#ef4444);">
+                <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                <span>إضافة للأوردر</span>
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Supplier Grouped Orders -->
+        <section id="ordersGroupedContainer" class="space-y-4"></section>
+      </main>
+
+      <!-- TAB 4: ATTENDANCE & SALARY -->
+      <main id="tab-attendance" class="tab-panel hidden p-4 sm:p-6 max-w-6xl mx-auto space-y-5 fade-in">
+        <!-- Quick Punch Card -->
+        <section class="app-surface rounded-3xl p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+            <div>
+              <div class="text-sm app-muted font-bold">دورة البصمة الحالية (26 ← 25) · القبض يوم 1</div>
+              <h2 id="cycleLabel" class="text-xl sm:text-2xl font-black mt-0.5"></h2>
+              <div class="text-sm app-muted mt-1">الدوام: 9:00 ص – 7:00 م (10 ساعات) · إجازة الأحد (اليوم بيومين لو اشتغلته) · بدون فترة سماح</div>
+            </div>
+            <div class="text-left app-elevated rounded-2xl px-4 py-3 min-w-[160px]">
+              <div class="text-xs app-muted font-bold">الوقت الآن</div>
+              <div id="liveClock" class="text-2xl font-black tabular-nums text-cyan-400"></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button type="button" id="punchInBtn" class="py-5 rounded-2xl text-white font-black text-xl flex items-center justify-center gap-3 transition active:scale-[0.99]" style="background: linear-gradient(135deg,#10b981,#059669); box-shadow: 0 8px 24px rgba(16,185,129,0.28);">
+              <i data-lucide="log-in" class="w-7 h-7"></i>
+              <span>بصمة دخول الآن</span>
+            </button>
+            <button type="button" id="punchOutBtn" class="py-5 rounded-2xl text-white font-black text-xl flex items-center justify-center gap-3 transition active:scale-[0.99]" style="background: linear-gradient(135deg,#f43f5e,#e11d48); box-shadow: 0 8px 24px rgba(244,63,94,0.28);">
+              <i data-lucide="log-out" class="w-7 h-7"></i>
+              <span>بصمة خروج الآن</span>
+            </button>
+          </div>
+
+          <div id="todayPunchStatus" class="mt-4 app-elevated rounded-2xl p-3.5 text-sm font-bold flex flex-wrap items-center justify-between gap-2"></div>
+        </section>
+
+        <!-- Salary Summary KPIs -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3" id="salaryKpiGrid"></section>
+
+        <!-- Manual Entry & Extra Adjustments -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="app-surface rounded-3xl p-4 sm:p-5">
+            <h3 class="text-lg font-extrabold mb-3">إضافة / تعديل بصمة يوم</h3>
+            <form id="manualAttendanceForm" class="space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div>
+                  <label class="block text-xs font-bold app-muted mb-1">التاريخ</label>
+                  <input id="attDateInput" type="date" class="app-input w-full rounded-xl px-3 py-2.5 font-bold" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold app-muted mb-1">دخول</label>
+                  <input id="attInInput" type="time" class="app-input w-full rounded-xl px-3 py-2.5 font-bold" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold app-muted mb-1">خروج</label>
+                  <input id="attOutInput" type="time" class="app-input w-full rounded-xl px-3 py-2.5 font-bold" />
+                </div>
+              </div>
+              <input id="attNoteInput" type="text" placeholder="ملاحظة (مثلاً: شغل يوم الأحد / مأمورية)" class="app-input w-full rounded-xl px-3.5 py-2.5 font-semibold" />
+              <button type="submit" class="w-full py-3 rounded-xl font-extrabold text-white" style="background: linear-gradient(135deg,#8b5cf6,#6366f1);">حفظ اليوم</button>
+            </form>
+          </div>
+
+          <div class="app-surface rounded-3xl p-4 sm:p-5">
+            <h3 class="text-lg font-extrabold mb-3">سلف / مكافآت / خصومات إضافية</h3>
+            <form id="adjustmentForm" class="space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <select id="adjTypeInput" class="app-input rounded-xl px-3 py-2.5 font-bold">
+                  <option value="bonus">مكافأة (+)</option>
+                  <option value="advance">سلفة (-)</option>
+                  <option value="deduction">خصم (-)</option>
+                </select>
+                <input id="adjAmountInput" type="number" step="0.01" placeholder="المبلغ (ج.م)" class="app-input rounded-xl px-3 py-2.5 font-bold" />
+                <input id="adjDateInput" type="date" class="app-input rounded-xl px-3 py-2.5 font-bold" />
+              </div>
+              <input id="adjNoteInput" type="text" placeholder="السبب أو البيان..." class="app-input w-full rounded-xl px-3.5 py-2.5 font-semibold" />
+              <button type="submit" class="w-full py-3 rounded-xl font-extrabold text-white" style="background: linear-gradient(135deg,#06b6d4,#0ea5e9);">إضافة الحركة</button>
+            </form>
+            <div id="adjustmentsList" class="mt-3 space-y-2 max-h-40 overflow-y-auto"></div>
+          </div>
+        </section>
+
+        <!-- Attendance Log -->
+        <section class="app-surface rounded-3xl p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 class="text-lg font-extrabold">سجل بصمات الدورة الحالية</h3>
+            <span class="text-xs font-bold app-muted">كل دقيقة محسوبة · الإضافي ساعة بساعة · التأخير ساعة بساعتين · الأحد يوم بيومين</span>
+          </div>
+          <div id="attendanceLogContainer" class="space-y-2.5"></div>
+        </section>
+      </main>
+
+      <!-- TAB 5: REPORTS & SETTINGS -->
+      <main id="tab-reports" class="tab-panel hidden p-4 sm:p-6 max-w-6xl mx-auto space-y-5 fade-in">
+        <!-- Charts Row -->
+        <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="app-surface rounded-3xl p-4">
+            <h3 class="font-extrabold text-base mb-2">توزيع المهام حسب الأقسام</h3>
+            <div class="relative h-64"><canvas id="chartDepts"></canvas></div>
+          </div>
+          <div class="app-surface rounded-3xl p-4">
+            <h3 class="font-extrabold text-base mb-2">توزيع المهام حسب الحالة</h3>
+            <div class="relative h-64"><canvas id="chartStatus"></canvas></div>
+          </div>
+          <div class="app-surface rounded-3xl p-4 md:col-span-2 lg:col-span-1">
+            <h3 class="font-extrabold text-base mb-2">تقييم عروض الأسعار (آخر 30 يوم)</h3>
+            <div class="relative h-64"><canvas id="chartQuotes"></canvas></div>
+          </div>
+        </section>
+
+        <!-- Customize Departments -->
+        <section class="app-surface rounded-3xl p-4 sm:p-5">
+          <h3 class="text-lg font-extrabold mb-3">تخصيص الأقسام (إضافة / حذف بدون برمجة)</h3>
+          <form id="addDeptForm" class="flex flex-wrap gap-2.5 mb-3">
+            <input id="newDeptName" type="text" placeholder="اسم قسم جديد..." class="app-input flex-1 min-w-[180px] rounded-xl px-4 py-2.5 font-semibold" />
+            <input id="newDeptColor" type="color" value="#22d3ee" class="w-12 h-11 rounded-xl border cursor-pointer bg-transparent" style="border-color: var(--border);" />
+            <button type="submit" class="px-5 py-2.5 rounded-xl font-extrabold text-white" style="background: linear-gradient(135deg,#06b6d4,#8b5cf6);">إضافة قسم</button>
+          </form>
+          <div id="manageDeptsList" class="flex flex-wrap gap-2"></div>
+        </section>
+
+        <!-- Custom Voice Aliases Dictionary -->
+        <section class="app-surface rounded-3xl p-4 sm:p-5 space-y-3">
+          <div>
+            <h3 class="text-lg font-extrabold">قاموس اختصارات الصوت (كلمة بدل كلمة)</h3>
+            <p class="text-xs app-muted">مثلاً لو قلت «بامبرز سعودي» يفهمها «بامبرز عناية مميزة»، أو «بلص» يفهمها «جيليت بلو تو - ماكينة للرجال حصيرة 48ق».</p>
+          </div>
+          <form id="addAliasForm" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <input id="aliasFromInput" type="text" placeholder="الاختصار اللي بتقوله (مثلاً: بامبرز سعودي)" class="app-input rounded-xl px-3.5 py-2.5 font-semibold" />
+            <input id="aliasToInput" list="itemsDatalist" type="text" placeholder="المعنى الحقيقي / اسم الصنف..." class="app-input rounded-xl px-3.5 py-2.5 font-semibold" />
+            <button type="submit" class="rounded-xl py-2.5 px-4 font-extrabold text-white" style="background: linear-gradient(135deg,#ec4899,#8b5cf6);">إضافة اختصار</button>
+          </form>
+          <div id="aliasesList" class="flex flex-wrap gap-2"></div>
+        </section>
+
+        <!-- Gemini AI Comprehensive Assistant Settings -->
+        <section class="app-surface rounded-3xl p-4 sm:p-5 space-y-3 border border-purple-500/30">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <i data-lucide="brain" class="w-5 h-5 text-purple-400"></i>
+              <h3 class="text-lg font-extrabold">الذكاء الاصطناعي الشامل (Gemini AI)</h3>
+            </div>
+            <span id="aiStatusPill" class="px-2.5 py-1 rounded-full text-xs font-extrabold app-elevated text-amber-400">غير مفعّل (شغال بالوضع المحلي)</span>
+          </div>
+          <p class="text-xs sm:text-sm app-muted">لما تحط مفتاح Google AI Studio المجاني، الذكاء بيتدخل في <strong>كل حاجة</strong>: قراءة صور الأسعار حتى لو بخط اليد، فهم كلامك بالعامية وتنفيذ المهام والعروض والأوردرات، والرد عليك بصوت مصري طبيعي في الإيربودز. المفتاح بيتحفظ على جهازك بس.</p>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+            <div class="md:col-span-2 flex gap-2">
+              <input id="geminiApiKeyInput" type="password" placeholder="حط مفتاح Gemini API هنا (AIza...)" class="app-input flex-1 rounded-xl px-3.5 py-2.5 text-sm font-semibold" />
+              <button type="button" id="toggleAiKeyVisBtn" title="إظهار / إخفاء" class="app-elevated px-3 rounded-xl flex items-center justify-center"><i data-lucide="eye" class="w-4 h-4"></i></button>
+            </div>
+            <select id="geminiModelSelect" class="app-input rounded-xl px-3 py-2.5 text-sm font-bold">
+              <option value="gemini-2.5-flash">gemini-2.5-flash (الأفضل والأسرع)</option>
+              <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (اقتصادي)</option>
+            </select>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <label class="flex items-center gap-2 text-sm font-bold cursor-pointer">
+              <input id="aiEnabledToggle" type="checkbox" class="w-4 h-4 accent-purple-500" />
+              <span>تفعيل الذكاء الاصطناعي في الصوت والردود وقراءة الصور</span>
+            </label>
+            <div class="flex gap-2">
+              <button type="button" id="saveAiKeyBtn" class="px-4 py-2 rounded-xl text-sm font-extrabold text-white" style="background: linear-gradient(135deg,#8b5cf6,#06b6d4);">حفظ المفتاح</button>
+              <button type="button" id="testAiKeyBtn" class="app-elevated px-4 py-2 rounded-xl text-sm font-bold hover:border-emerald-400">اختبار الاتصال</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Settings & Dual Google Sheets Sync -->
+        <section class="app-surface rounded-3xl p-4 sm:p-5 space-y-4">
+          <h3 class="text-lg font-extrabold">إعدادات النظام والربط مع Google Sheets (ملفين منفصلين)</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="app-elevated rounded-2xl p-4 space-y-2.5">
+              <div class="font-extrabold text-cyan-400 flex items-center gap-2">
+                <i data-lucide="lock" class="w-4 h-4"></i>
+                <span>الشيت الخاص (المهام + البصمة + الإعدادات)</span>
+              </div>
+              <input id="privateSheetUrl" type="url" placeholder="رابط Web App للـ Apps Script الخاص..." class="app-input w-full rounded-xl px-3.5 py-2.5 text-sm font-semibold" dir="ltr" />
+              <div class="flex gap-2">
+                <button type="button" id="copyPrivateScriptBtn" class="flex-1 app-surface py-2 rounded-xl text-xs font-bold hover:border-cyan-400 transition">نسخ كود Apps Script الخاص</button>
+                <button type="button" id="syncPrivateNowBtn" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-cyan-600 hover:bg-cyan-500">مزامنة</button>
+              </div>
+            </div>
+
+            <div class="app-elevated rounded-2xl p-4 space-y-2.5">
+              <div class="font-extrabold text-emerald-400 flex items-center gap-2">
+                <i data-lucide="table" class="w-4 h-4"></i>
+                <span>شيت الشغل (2026عروض اسعار ورقيات)</span>
+              </div>
+              <input id="workSheetUrl" type="url" placeholder="رابط Web App للـ Apps Script لشيت الورقيات..." class="app-input w-full rounded-xl px-3.5 py-2.5 text-sm font-semibold" dir="ltr" />
+              <div class="flex gap-2">
+                <button type="button" id="copyWorkScriptBtn" class="flex-1 app-surface py-2 rounded-xl text-xs font-bold hover:border-emerald-400 transition">نسخ كود Apps Script للورقيات</button>
+                <button type="button" id="syncWorkNowBtn" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500">مزامنة</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t" style="border-color: var(--border);">
+            <div>
+              <label class="block text-xs font-bold app-muted mb-1">المرتب الشهري (ج.م)</label>
+              <input id="settingSalary" type="number" class="app-input w-full rounded-xl px-3.5 py-2.5 font-extrabold" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold app-muted mb-1">تغيير الرقم السري (PIN)</label>
+              <input id="settingPin" type="text" maxlength="10" class="app-input w-full rounded-xl px-3.5 py-2.5 font-extrabold" dir="ltr" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold app-muted mb-1">تنبيه كل (دقيقة)</label>
+              <input id="settingReminderMins" type="number" min="5" max="240" class="app-input w-full rounded-xl px-3.5 py-2.5 font-extrabold" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2 pt-2">
+            <button type="button" id="saveSettingsBtn" class="px-5 py-2.5 rounded-xl font-extrabold text-white bg-slate-900 border border-cyan-500/40 hover:bg-slate-800">حفظ الإعدادات</button>
+            <button type="button" id="exportBackupBtn" class="px-4 py-2.5 rounded-xl font-bold app-elevated hover:border-emerald-400">تصدير نسخة احتياطية JSON</button>
+            <label class="px-4 py-2.5 rounded-xl font-bold app-elevated hover:border-amber-400 cursor-pointer">
+              <span>استيراد نسخة احتياطية</span>
+              <input id="importBackupInput" type="file" accept=".json" class="hidden" />
+            </label>
+          </div>
+          <p class="text-xs app-soft leading-relaxed">
+            ملاحظة مهمة: لو فتحت التطبيق من هنا في المعاينة، الاتصال بسيرفرات خارجية بيكون محدود؛ بعد ما ترفعه على GitHub Pages وتحط روابط الـ Web App بتاعة Google Apps Script، المزامنة الحية مع الشيتين بتشتغل فوراً 100%.
+          </p>
+        </section>
+
+        <!-- Theme quick buttons on mobile -->
+        <section class="lg:hidden app-surface rounded-3xl p-4">
+          <div class="font-extrabold text-base mb-2.5">المظهر</div>
+          <div class="flex gap-2">
+            <button type="button" data-theme-set="amoled" class="theme-btn flex-1 py-3 rounded-xl text-sm font-bold border">أموليد ملون</button>
+            <button type="button" data-theme-set="dark" class="theme-btn flex-1 py-3 rounded-xl text-sm font-bold border">دارك</button>
+            <button type="button" data-theme-set="light" class="theme-btn flex-1 py-3 rounded-xl text-sm font-bold border">نورمال</button>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- FLOATING CENTRAL MIC BUTTON (Always Accessible) -->
+  <button
+    id="globalMicBtn"
+    type="button"
+    title="أمر صوتي شامل"
+    aria-label="أمر صوتي شامل"
+    class="hidden fixed bottom-20 lg:bottom-7 left-1/2 -translate-x-1/2 lg:left-8 lg:translate-x-0 z-40 mic-fab w-16 h-16 rounded-full text-white flex items-center justify-center transition active:scale-95"
+  >
+    <i data-lucide="mic" class="w-8 h-8"></i>
+  </button>
+
+  <!-- MOBILE BOTTOM NAV -->
+  <nav id="mobileBottomNav" class="hidden lg:hidden bottom-nav fixed bottom-0 inset-x-0 z-30 px-2 py-2 flex items-center justify-around">
+    <button type="button" data-tab="tasks" class="mnav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[11px] font-bold">
+      <i data-lucide="check-square" class="w-5 h-5"></i><span>المهام</span>
+    </button>
+    <button type="button" data-tab="quotes" class="mnav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[11px] font-bold">
+      <i data-lucide="badge-dollar-sign" class="w-5 h-5"></i><span>الأسعار</span>
+    </button>
+    <div class="w-14 shrink-0"></div>
+    <button type="button" data-tab="orders" class="mnav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[11px] font-bold">
+      <i data-lucide="shopping-cart" class="w-5 h-5"></i><span>أوردرات</span>
+    </button>
+    <button type="button" data-tab="attendance" class="mnav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[11px] font-bold">
+      <i data-lucide="fingerprint" class="w-5 h-5"></i><span>البصمة</span>
+    </button>
+    <button type="button" data-tab="reports" class="mnav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[11px] font-bold">
+      <i data-lucide="pie-chart" class="w-5 h-5"></i><span>التقارير</span>
+    </button>
+  </nav>
+
+  <!-- VOICE PREVIEW & CONFIRMATION MODAL -->
+  <div id="voiceModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm" role="dialog" aria-modal="true">
+    <div class="app-surface w-full max-w-lg rounded-3xl p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center text-white" style="background: linear-gradient(135deg,#06b6d4,#ec4899);">
+            <i data-lucide="mic" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="text-lg font-black">مراجعة الأمر الصوتي</h2>
+            <p id="voiceTranscriptPreview" class="text-xs app-muted"></p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="voiceReplayBtn" title="اسمع الرد تاني" class="w-9 h-9 rounded-xl app-elevated flex items-center justify-center hover:border-emerald-400 transition">
+            <i data-lucide="volume-2" class="w-4 h-4 text-emerald-400"></i>
+          </button>
+          <button type="button" id="closeVoiceModalBtn" class="w-9 h-9 rounded-xl app-elevated flex items-center justify-center">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <div id="voiceModalBody" class="space-y-3"></div>
+
+      <div class="flex gap-2.5 pt-2">
+        <button type="button" id="voiceCancelBtn" class="flex-1 py-3.5 rounded-2xl font-extrabold app-elevated hover:border-rose-400">إلغاء</button>
+        <button type="button" id="voiceConfirmBtn" class="flex-1 py-3.5 rounded-2xl font-extrabold text-white" style="background: linear-gradient(135deg,#10b981,#06b6d4);">احفظ ونفّذ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- UNIT vs CARTON DISAMBIGUATION MODAL -->
+  <div id="priceTypeModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm" role="dialog" aria-modal="true">
+    <div class="app-surface w-full max-w-md rounded-3xl p-6 text-center space-y-4">
+      <div class="w-12 h-12 rounded-2xl bg-amber-500/20 text-amber-400 mx-auto flex items-center justify-center">
+        <i data-lucide="help-circle" class="w-7 h-7"></i>
+      </div>
+      <h2 class="text-xl font-black">ده سعر قطعة ولا كرتونة؟</h2>
+      <p id="priceTypeModalText" class="text-sm app-muted leading-relaxed"></p>
+      <div class="grid grid-cols-2 gap-3">
+        <button type="button" id="chooseUnitBtn" class="py-4 rounded-2xl font-extrabold text-lg text-white bg-cyan-600 hover:bg-cyan-500">سعر قطعة</button>
+        <button type="button" id="chooseCartonBtn" class="py-4 rounded-2xl font-extrabold text-lg text-white bg-violet-600 hover:bg-violet-500">سعر كرتونة</button>
+      </div>
+      <button type="button" id="cancelPriceTypeBtn" class="text-sm font-bold app-muted hover:text-white">إلغاء</button>
+    </div>
+  </div>
+
+  <!-- VOICE LISTENING OVERLAY -->
+  <div id="listeningBar" class="hidden fixed bottom-36 lg:bottom-26 left-1/2 -translate-x-1/2 z-50 app-surface rounded-2xl px-5 py-3 shadow-2xl flex items-center gap-3 max-w-[92vw] border-cyan-500/50">
+    <span class="w-3 h-3 rounded-full bg-red-500 animate-pulse shrink-0"></span>
+    <span id="listeningText" class="text-sm font-bold truncate">باسمعك... قول أمرك</span>
+    <button type="button" id="stopListeningBtn" class="text-xs font-extrabold text-rose-400 underline shrink-0">إيقاف</button>
+  </div>
+
+  <!-- VOICE GUIDE MODAL -->
+  <div id="voiceGuideModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm" role="dialog" aria-modal="true">
+    <div class="app-surface w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-3xl p-5 space-y-4">
+      <div class="flex items-center justify-between sticky top-0 pb-2 border-b" style="background: var(--bg-surface); border-color: var(--border);">
+        <h2 class="text-xl font-black text-cyan-400">دليل الأوامر الصوتية الشاملة</h2>
+        <button type="button" id="closeVoiceGuideBtn" class="w-9 h-9 rounded-xl app-elevated flex items-center justify-center">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+        <div class="app-elevated rounded-2xl p-3.5 space-y-1.5">
+          <div class="font-extrabold text-cyan-400">المهام اليومية</div>
+          <p>«ضيف مهمة ضرورية مراجعة فاتورة الصياد الساعة 2»</p>
+          <p>«خلصت أوردر أحمد» / «الغي كذا» / «أجل كذا لبكرة»</p>
+          <p>«خلي مهمة الصياد في انتظار المورد» / «شغال عليها»</p>
+          <p>«اعرض المهام الضرورية» / «وريني مهام المشتريات»</p>
+          <p>«امسح كل المهام المكتملة»</p>
+        </div>
+        <div class="app-elevated rounded-2xl p-3.5 space-y-1.5">
+          <div class="font-extrabold text-emerald-400">عروض أسعار ورقيات</div>
+          <p>«عرض من فاطمة حسن، برايفت مغلفة الـ 16، 400»</p>
+          <p>«أقل سعر لـ بامبرز سعودي عند مين؟»</p>
+          <p>«سعر فاين 410 كويس ولا غالي؟»</p>
+          <p>«خلي مدة البحث 15 يوم» / «المقارنة القصيرة 3 أيام»</p>
+          <p>«سجل صنف جديد [اسم] الكرتونة فيها 12 قطعة»</p>
+        </div>
+        <div class="app-elevated rounded-2xl p-3.5 space-y-1.5">
+          <div class="font-extrabold text-amber-400">أوردرات اليوم</div>
+          <p>«اوردر 30 كرتونة بلص من الحلو بسعر 800»</p>
+          <p>«أوردر فاطمة اتبعت» / «اتأكد» / «وصل المخزن»</p>
+          <p>«انسخ أوردر أحمد طنطاوي» / «ابعت أوردر فاطمة واتساب»</p>
+          <p>«إجمالي أوردرات النهاردة كام؟»</p>
+        </div>
+        <div class="app-elevated rounded-2xl p-3.5 space-y-1.5">
+          <div class="font-extrabold text-violet-400">البصمة والمرتب والتطبيق</div>
+          <p>«بصم دخول» / «بصم خروج» / «مرتبي وصل كام؟»</p>
+          <p>«سجل سلفة 500» / «مكافأة 300» / «خصم 200»</p>
+          <p>«خلي كلمة بامبرز سعودي معناها بامبرز عناية مميزة»</p>
+          <p>«ضيف قسم كذا» / «ضيف مورد كذا»</p>
+          <p>«افتح الأسعار / البصمة / التقارير» · «شغل دارك / أموليد / نورمال»</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- IMAGE SCAN REVIEW MODAL (Gemini Vision) -->
+  <div id="imageScanModal" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm" role="dialog" aria-modal="true">
+    <div class="app-surface w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-3xl p-4 sm:p-6 space-y-4 border border-purple-500/40">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center text-white" style="background: linear-gradient(135deg,#8b5cf6,#ec4899);">
+            <i data-lucide="scan-line" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="text-lg font-black">مراجعة الأسعار المقروءة من الصورة</h2>
+            <p id="imageScanStatus" class="text-xs app-muted">جاري تحليل الصورة...</p>
+          </div>
+        </div>
+        <button type="button" id="closeImageScanBtn" class="w-9 h-9 rounded-xl app-elevated flex items-center justify-center">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div id="imageScanPreviewWrap" class="hidden flex items-center gap-3 app-elevated rounded-2xl p-3">
+        <img id="imageScanThumb" alt="معاينة الصورة" class="w-20 h-20 object-cover rounded-xl border border-white/10" />
+        <div class="flex-1 min-w-0 space-y-1">
+          <label class="block text-xs font-bold app-muted">المورد المكتشف (تقدر تعدّله)</label>
+          <input id="imageScanSupplier" list="suppliersDatalist" placeholder="اسم المورد..." class="app-input w-full rounded-xl px-3 py-2 text-sm font-bold" />
+        </div>
+      </div>
+
+      <div id="imageScanLoading" class="hidden py-10 text-center space-y-3">
+        <div class="w-10 h-10 mx-auto rounded-full border-4 border-purple-500/30 border-t-purple-400 animate-spin"></div>
+        <div class="text-sm font-bold text-purple-300">الذكاء الاصطناعي بيقرأ الصورة ويطابق الأسعار بآخر 30 يوم...</div>
+      </div>
+
+      <div id="imageScanResults" class="space-y-2.5"></div>
+
+      <div class="flex gap-2.5 pt-2">
+        <button type="button" id="cancelImageScanBtn" class="flex-1 py-3 rounded-2xl font-extrabold app-elevated">إلغاء</button>
+        <button type="button" id="commitImageScanBtn" class="flex-1 py-3 rounded-2xl font-extrabold text-white hidden" style="background: linear-gradient(135deg,#10b981,#06b6d4);">احفظ الأصناف المحددة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[110] px-5 py-3 rounded-2xl text-sm font-extrabold shadow-2xl bg-slate-900 text-white border border-cyan-500/40 max-w-[92vw] text-center"></div>
+
+  <!-- DATALISTS -->
+  <datalist id="suppliersDatalist"></datalist>
+  <datalist id="itemsDatalist"></datalist>
+
+  <script>
+    const STORAGE_KEY = 'ramon_unified_hub_v1';
+
+    const DEFAULT_SUPPLIERS = [
+      'الصياد','عبدالغفار','الحلو','بيشوي نخلة','احمد ليفر محروق','عبدالرحمن تبع احمد محروق',
+      'اسلام فتحي','باسم منير','بروكتور','هيات','دراى','احمد السعيد','مدحت سند','عزت',
+      'جونسون واكس كير فري','الراعي للشنط','رجائي للشنط','اشرف للشنط','بيشوي الفادي للكرتون',
+      'سوترا DKT','زولا','الامين حامد','المروة ساني','فادي ظريف','فاين سوفيكو',
+      'احمد طنطاوي سانيتا','العربية العالمية بيبي جوي','الأمير للتوكيلات التجارية والصناعات المتطورة',
+      'محمد رفعت سانيتا','الحاج هاشم الصعيدي','ابن سينا ليستة','ابن سينا عروض مندوب',
+      'فاين منصور','مورد فاين لايف الجديد','فارما اوفرسيز','ابن سينا ماريان','فاطمة حسن سانيتا',
+      'صاصا يسري','الريدي تبع مينا مجدي','رضا مورد ورقيات الزهور','ال مصباح اللي بيحرق',
+      'منصور فام ريلاكس','فارما اوفرسيز احمد عبدالعزيز','قصر الطب ايهاب','اخو عبدالعفار',
+      'كوزمو هاوس رامي','واحد جديد تبع مستر رفيق (الهدى)','احمد عبدالغني عتبة',
+      'محمد جمال سانيتا منصور فام ريلاكس','فاتن الحلو','الحافظ','تبع مينا محروس',
+      'مينا محروس','زين اسلام فتحي'
+    ];
+
+    const DEFAULT_PACKS = {
+      'بامبرز مقاس 1 جامبو': 3,
+      'بامبرز مقاس 2 جامبو': 3,
+      'بامبرز مقاس 3 جامبو': 3,
+      'بامبرز مقاس 4 جامبو': 3,
+      'بامبرز مقاس 5 جامبو': 3,
+      'فاين مناديل 500 منديل': 18,
+      'فاين مناديل بكر مضغوط 6 بكرة - سمارت': 6,
+      'فاين مناديل جيب 10 قطعة': 12,
+      'وايت مناديل 500 منديل عرض 3 قطعة': 6,
+      'برايفت ماكسى مغلفة ليلى 24 فوطة': 6,
+      'برايفت ماكسى مغلفة كبير 26 فوطة': 6,
+      'برايفت ماكسى عادى 16 فوطة - اقتصادى': 16,
+      'جيليت بلو تو - ماكينة للرجال حصيرة 48ق': 12,
+      'بانتين شامبو 600 مل - انسيابى وحريرى': 12,
+      'هيد اند شولدرز شامبو 600 مل - نظيف وانيق': 12,
+      'كير فرى فوط صحية 56 قطعة - بلا عطر': 5,
+      'تندركس حفاضات كبار السن 36 قطعة': 3
+    };
+
+    const DEFAULT_DEPARTMENTS = [
+      { id: 'accounts', name: 'حسابات', color: '#f59e0b', icon: 'calculator' },
+      { id: 'procurement', name: 'مشتريات', color: '#06b6d4', icon: 'shopping-cart' },
+      { id: 'warehouse', name: 'مخزن', color: '#10b981', icon: 'warehouse' },
+      { id: 'inventory', name: 'جرد', color: '#8b5cf6', icon: 'clipboard-check' },
+      { id: 'prep', name: 'تحضيرات', color: '#ec4899', icon: 'package-check' },
+      { id: 'personal', name: 'شخصية', color: '#64748b', icon: 'user' }
+    ];
+
+    const STATUS_META = {
+      pending: { label: 'مطلوبة', color: '#94a3b8' },
+      in_progress: { label: 'شغّال عليها', color: '#38bdf8' },
+      waiting: { label: 'في انتظار المورد', color: '#f59e0b' },
+      postponed: { label: 'مؤجلة', color: '#a855f7' },
+      done: { label: 'مكتملة', color: '#10b981' },
+      cancelled: { label: 'ملغية', color: '#ef4444' }
+    };
+
+    function todayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function offsetDay(baseKey, days) {
+      const [y, m, d] = baseKey.split('-').map(Number);
+      const dt = new Date(y, m - 1, d + days);
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    }
+
+    function buildSeedState() {
+      const today = todayKey();
+      const y1 = offsetDay(today, -1);
+      const y3 = offsetDay(today, -3);
+      return {
+        theme: 'amoled',
+        pin: '25102026',
+        salary: 12400,
+        searchWindowDays: 25,
+        shortWindowDays: 2,
+        reminderMins: 60,
+        ttsEnabled: true,
+        geminiApiKey: '',
+        geminiModel: 'gemini-2.5-flash',
+        aiEnabled: true,
+        privateSheetUrl: '',
+        workSheetUrl: '',
+        departments: [...DEFAULT_DEPARTMENTS],
+        suppliers: [...DEFAULT_SUPPLIERS],
+        packSizes: { ...DEFAULT_PACKS },
+        aliases: {
+          'بامبرز سعودي': 'بامبرز عناية مميزة',
+          'برايفت ال14': 'برايفت الترا 14 فوطة ليلى',
+          'برايفت 14': 'برايفت الترا 14 فوطة ليلى',
+          'بلص': 'جيليت بلو تو - ماكينة للرجال حصيرة 48ق',
+          'بلس': 'جيليت بلو تو - ماكينة للرجال حصيرة 48ق',
+          'سعودي': 'عناية مميزة'
+        },
+        tasks: [
+          {
+            id: 'tk-1', title: 'مراجعة فواتير المشتريات المستلمة', deptId: 'accounts',
+            supplier: 'الصياد', priority: 'essential', status: 'pending',
+            date: today, time: '10:30', note: 'التأكد من الخصومات والضريبة', createdAt: Date.now() - 4000
+          },
+          {
+            id: 'tk-2', title: 'تأكيد أوردر اليوم مع المورد', deptId: 'procurement',
+            supplier: 'فاطمة حسن سانيتا', priority: 'essential', status: 'waiting',
+            date: today, time: '13:00', note: 'مراجعة أقل سعر قبل الاعتماد', createdAt: Date.now() - 3000
+          },
+          {
+            id: 'tk-3', title: 'مراجعة تحضير طلبيات المخزن', deptId: 'prep',
+            supplier: '', priority: 'optional', status: 'in_progress',
+            date: today, time: '15:00', note: '', createdAt: Date.now() - 2000
+          }
+        ],
+        quotes: [
+          {
+            id: 'q-1', date: today, item: 'فاين مناديل 500 منديل', supplier: 'الصياد',
+            unitPrice: 22.78, cartonPrice: 410, pack: 18, note: ''
+          },
+          {
+            id: 'q-2', date: y1, item: 'برايفت ماكسى مغلفة كبير 26 فوطة', supplier: 'فاطمة حسن سانيتا',
+            unitPrice: 45.83, cartonPrice: 275, pack: 6, note: ''
+          },
+          {
+            id: 'q-3', date: y1, item: 'برايفت ماكسى مغلفة كبير 26 فوطة', supplier: 'احمد طنطاوي سانيتا',
+            unitPrice: 48.33, cartonPrice: 290, pack: 6, note: ''
+          },
+          {
+            id: 'q-4', date: y3, item: 'فاين مناديل 500 منديل', supplier: 'فاين منصور',
+            unitPrice: 23.61, cartonPrice: 425, pack: 18, note: ''
+          }
+        ],
+        orders: [
+          {
+            id: 'o-1', date: today, supplier: 'احمد طنطاوي سانيتا', item: 'برايفت ماكسى مغلفة كبير 26 فوطة',
+            qty: 30, price: 280, delivery: 'بكرة 12 ظ', status: 'مسودة'
+          },
+          {
+            id: 'o-2', date: today, supplier: 'فاطمة حسن سانيتا', item: 'برايفت ماكسى عادى 16 فوطة - اقتصادى',
+            qty: 50, price: 400, delivery: 'اليوم 5 م', status: 'اتبعت'
+          }
+        ],
+        attendance: [],
+        adjustments: []
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return buildSeedState();
+        const parsed = JSON.parse(raw);
+        return { ...buildSeedState(), ...parsed };
+      } catch (e) {
+        return buildSeedState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Ignore storage error in restricted preview
+      }
+    }
+
+    const state = loadState();
+    let activeTab = 'tasks';
+    let selectedDeptFilter = 'all';
+    let pinBuffer = '';
+    let pendingQuoteDraft = null;
+    let pendingVoiceAction = null;
+    let charts = { depts: null, status: null, quotes: null };
+
+    // Auto-carry over unfinished tasks from previous dates to today
+    function carryOverTasks() {
+      const today = todayKey();
+      let moved = 0;
+      state.tasks.forEach((t) => {
+        if (t.date < today && t.status !== 'done' && t.status !== 'cancelled') {
+          t.date = today;
+          if (t.status === 'postponed') t.status = 'pending';
+          t.note = t.note ? (t.note.includes('مرحّلة') ? t.note : `${t.note} · (مرحّلة تلقائياً)`) : 'مرحّلة تلقائياً';
+          moved += 1;
+        }
+      });
+      if (moved > 0) saveState();
+      return moved;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function escapeHtml(str) {
+      const d = document.createElement('div');
+      d.textContent = String(str || '');
+      return d.innerHTML;
+    }
+
+    function applyTheme(theme) {
+      state.theme = theme;
+      document.documentElement.setAttribute('data-theme', theme);
+      const labels = { amoled: 'أموليد', dark: 'دارك', light: 'فاتح' };
+      const mobileLbl = document.getElementById('mobileThemeLabel');
+      if (mobileLbl) mobileLbl.textContent = labels[theme] || 'أموليد';
+      document.querySelectorAll('.theme-btn').forEach((btn) => {
+        const active = btn.dataset.themeSet === theme;
+        btn.style.background = active ? '#06b6d4' : 'transparent';
+        btn.style.color = active ? '#ffffff' : 'var(--text-muted)';
+        btn.style.borderColor = active ? '#06b6d4' : 'var(--border)';
+      });
+      saveState();
+      if (activeTab === 'reports') renderCharts();
+    }
+
+    // PIN Lock
+    function renderPinDots() {
+      const targetLen = String(state.pin || '25102026').length;
+      const box = document.getElementById('pinDots');
+      box.innerHTML = Array.from({ length: targetLen }).map((_, i) =>
+        `<span class="pin-dot ${i < pinBuffer.length ? 'filled' : ''}"></span>`
+      ).join('');
+    }
+
+    function unlockApp() {
+      document.getElementById('lockScreen').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+      document.getElementById('globalMicBtn').classList.remove('hidden');
+      document.getElementById('mobileBottomNav').classList.remove('hidden');
+      renderAll();
+      checkReminders();
+    }
+
+    function lockApp() {
+      pinBuffer = '';
+      renderPinDots();
+      document.getElementById('pinError').textContent = '';
+      document.getElementById('lockScreen').classList.remove('hidden');
+      document.getElementById('appShell').classList.add('hidden');
+      document.getElementById('globalMicBtn').classList.add('hidden');
+      document.getElementById('mobileBottomNav').classList.add('hidden');
+    }
+
+    function handlePinDigit(d) {
+      const target = String(state.pin || '25102026');
+      if (pinBuffer.length >= target.length) return;
+      pinBuffer += d;
+      document.getElementById('pinError').textContent = '';
+      renderPinDots();
+      if (pinBuffer.length === target.length) {
+        if (pinBuffer === target) {
+          setTimeout(unlockApp, 100);
+        } else {
+          document.getElementById('pinError').textContent = 'الرقم السري غير صحيح';
+          setTimeout(() => { pinBuffer = ''; renderPinDots(); }, 350);
+        }
+      }
+    }
+
+    // Datalists
+    function syncDatalists() {
+      document.getElementById('suppliersDatalist').innerHTML =
+        state.suppliers.map((s) => `<option value="${escapeHtml(s)}"></option>`).join('');
+
+      const itemSet = new Set([
+        ...Object.keys(state.packSizes),
+        ...state.quotes.map((q) => q.item),
+        ...state.orders.map((o) => o.item)
+      ]);
+      document.getElementById('itemsDatalist').innerHTML =
+        Array.from(itemSet).map((it) => `<option value="${escapeHtml(it)}"></option>`).join('');
+
+      const deptSelect = document.getElementById('taskDeptInput');
+      const prev = deptSelect.value;
+      deptSelect.innerHTML = state.departments.map((d) =>
+        `<option value="${escapeHtml(d.id)}">${escapeHtml(d.name)}</option>`
+      ).join('');
+      if (prev && state.departments.some((d) => d.id === prev)) deptSelect.value = prev;
+    }
+
+    // Navigation
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+
+      const titles = {
+        tasks: 'المهام اليومية',
+        quotes: 'عروض الأسعار والمقارنة',
+        orders: 'أوردرات اليوم',
+        attendance: 'البصمة والمرتب',
+        reports: 'التقارير والإعدادات'
+      };
+      document.getElementById('topTitle').textContent = titles[tab] || 'مركز الإدارة';
+
+      document.querySelectorAll('.nav-btn').forEach((b) => {
+        const active = b.dataset.tab === tab;
+        b.style.background = active ? 'rgba(6,182,212,0.16)' : 'transparent';
+        b.style.color = active ? '#22d3ee' : 'var(--text-muted)';
+        b.style.border = active ? '1px solid rgba(34,211,238,0.4)' : '1px solid transparent';
+      });
+      document.querySelectorAll('.mnav-btn').forEach((b) => {
+        const active = b.dataset.tab === tab;
+        b.style.color = active ? '#22d3ee' : 'var(--text-muted)';
+      });
+
+      if (tab === 'reports') renderCharts();
+      if (tab === 'quotes') renderCompareResult();
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    // ---- TASKS ----
+    function renderTasks() {
+      const grid = document.getElementById('deptCardsGrid');
+      grid.innerHTML = state.departments.map((dept) => {
+        const deptTasks = state.tasks.filter((t) => t.deptId === dept.id);
+        const activeCount = deptTasks.filter((t) => t.status !== 'done' && t.status !== 'cancelled').length;
+        const essentialCount = deptTasks.filter((t) => t.priority === 'essential' && t.status !== 'done' && t.status !== 'cancelled').length;
+        const isSelected = selectedDeptFilter === dept.id;
+        return `
+          <button
+            type="button"
+            data-dept-filter="${escapeHtml(dept.id)}"
+            class="dept-card rounded-2xl p-3.5 text-right transition"
+            style="border: 1.5px solid ${isSelected ? dept.color : dept.color + '66'}; box-shadow: ${isSelected ? '0 0 22px ' + dept.color + '55' : 'none'};"
+          >
+            <div class="flex items-center justify-between mb-2">
+              <div class="w-9 h-9 rounded-xl flex items-center justify-center text-white" style="background: ${dept.color};">
+                <i data-lucide="${escapeHtml(dept.icon || 'folder')}" class="w-5 h-5"></i>
+              </div>
+              <span class="text-xl font-black tabular-nums" style="color: ${dept.color};">${activeCount}</span>
+            </div>
+            <div class="font-extrabold text-sm sm:text-base truncate">${escapeHtml(dept.name)}</div>
+            <div class="text-xs app-muted mt-0.5">${essentialCount > 0 ? `${essentialCount} ضرورية` : 'لا توجد عاجلة'}</div>
+          </button>
+        `;
+      }).join('');
+
+      const q = document.getElementById('taskSearchInput').value.trim().toLowerCase();
+      const pf = document.getElementById('taskFilterPriority').value;
+      const sf = document.getElementById('taskFilterStatus').value;
+
+      let list = state.tasks.filter((t) => {
+        if (selectedDeptFilter !== 'all' && t.deptId !== selectedDeptFilter) return false;
+        if (pf !== 'all' && t.priority !== pf) return false;
+        if (sf === 'active' && (t.status === 'done' || t.status === 'cancelled')) return false;
+        if (sf !== 'active' && sf !== 'all' && t.status !== sf) return false;
+        if (q) {
+          const hay = `${t.title} ${t.supplier || ''} ${t.note || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      list.sort((a, b) => {
+        const aClosed = a.status === 'done' || a.status === 'cancelled';
+        const bClosed = b.status === 'done' || b.status === 'cancelled';
+        if (aClosed !== bClosed) return aClosed ? 1 : -1;
+        if (a.priority !== b.priority) return a.priority === 'essential' ? -1 : 1;
+        return (b.createdAt || 0) - (a.createdAt || 0);
+      });
+
+      const container = document.getElementById('tasksList');
+      if (list.length === 0) {
+        container.innerHTML = `<div class="app-surface rounded-3xl p-8 text-center app-muted font-bold">مفيش مهام مطابقة للفلتر ده دلوقتي.</div>`;
+      } else {
+        container.innerHTML = list.map((t) => {
+          const dept = state.departments.find((d) => d.id === t.deptId) || { name: 'عام', color: '#64748b' };
+          const sm = STATUS_META[t.status] || STATUS_META.pending;
+          const isDone = t.status === 'done';
+          const isEssential = t.priority === 'essential';
+          return `
+            <article class="app-surface rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3" style="border-right: 5px solid ${dept.color}; opacity: ${isDone || t.status === 'cancelled' ? '0.68' : '1'};">
+              <div class="flex items-start gap-3 min-w-0 flex-1">
+                <button type="button" data-task-action="toggle-done" data-id="${escapeHtml(t.id)}" class="mt-0.5 w-7 h-7 rounded-full border-2 flex items-center justify-center shrink-0 transition" style="border-color: ${isDone ? '#10b981' : dept.color}; background: ${isDone ? '#10b981' : 'transparent'}; color: ${isDone ? '#fff' : 'transparent'};">
+                  <i data-lucide="check" class="w-4 h-4 stroke-[3]"></i>
+                </button>
+                <div class="min-w-0 flex-1">
+                  <div class="text-base sm:text-lg font-extrabold break-words ${isDone ? 'line-through app-muted' : ''}">${escapeHtml(t.title)}</div>
+                  ${t.note ? `<div class="text-sm app-muted mt-0.5">${escapeHtml(t.note)}</div>` : ''}
+                  <div class="flex flex-wrap items-center gap-1.5 mt-2">
+                    <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold text-white" style="background: ${dept.color};">${escapeHtml(dept.name)}</span>
+                    <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold ${isEssential ? 'bg-rose-500/20 text-rose-400 border border-rose-500/40' : 'bg-teal-500/20 text-teal-400 border border-teal-500/40'}">${isEssential ? 'ضروري' : 'مش ضروري'}</span>
+                    ${t.supplier ? `<span class="px-2.5 py-0.5 rounded-lg text-xs font-bold app-elevated">🏢 ${escapeHtml(t.supplier)}</span>` : ''}
+                    ${t.time ? `<span class="px-2 py-0.5 rounded-lg text-xs font-bold app-elevated">⏰ ${escapeHtml(t.time)}</span>` : ''}
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0 justify-end">
+                <select data-task-status="${escapeHtml(t.id)}" class="app-input rounded-xl px-2.5 py-2 text-xs font-bold" style="color: ${sm.color}; border-color: ${sm.color}55;">
+                  ${Object.entries(STATUS_META).map(([k, v]) => `<option value="${k}" ${t.status === k ? 'selected' : ''}>${v.label}</option>`).join('')}
+                </select>
+                <button type="button" data-task-action="delete" data-id="${escapeHtml(t.id)}" class="w-9 h-9 rounded-xl app-elevated flex items-center justify-center text-rose-400 hover:bg-rose-500/20" aria-label="حذف">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    // ---- QUOTES & SMART PRICE ENGINE ----
+    function getItemHistory(itemName, windowDays = 30) {
+      const cutoff = offsetDay(todayKey(), -windowDays);
+      return state.quotes.filter((q) => q.item.trim().toLowerCase() === itemName.trim().toLowerCase() && q.date >= cutoff);
+    }
+
+    function evaluatePriceRating(itemName, unitPrice) {
+      const hist = getItemHistory(itemName, 30);
+      if (hist.length === 0) return { label: 'جديد', color: '#38bdf8', desc: 'أول سعر خلال آخر 30 يوم' };
+      const prices = hist.map((q) => q.unitPrice).filter((p) => p > 0);
+      if (prices.length === 0) return { label: 'جديد', color: '#38bdf8', desc: 'أول سعر مسجل' };
+      const minP = Math.min(...prices);
+      const avgP = prices.reduce((a, b) => a + b, 0) / prices.length;
+      const diffFromMin = minP > 0 ? ((unitPrice - minP) / minP) * 100 : 0;
+      const diffFromAvg = avgP > 0 ? ((unitPrice - avgP) / avgP) * 100 : 0;
+
+      if (unitPrice <= minP * 1.015) {
+        return { label: 'حلو جداً', color: '#10b981', desc: `أقل أو قريب من أقل سعر (${minP.toFixed(2)} ج.م)` };
+      }
+      if (diffFromAvg <= 5) {
+        return { label: 'وسط', color: '#f59e0b', desc: `فرق +${diffFromMin.toFixed(1)}% عن الأقل · المتوسط ${avgP.toFixed(2)}` };
+      }
+      return { label: 'غالي', color: '#ef4444', desc: `أعلى بـ +${diffFromAvg.toFixed(1)}% من المتوسط (${avgP.toFixed(2)})` };
+    }
+
+    function inferPriceType(itemName, rawPrice, packInput) {
+      const hist = getItemHistory(itemName, 365);
+      const pack = Number(packInput) || state.packSizes[itemName] || (hist[0] ? hist[0].pack : 0);
+      if (hist.length === 0 || !pack || pack <= 1) return null; // Ambiguous -> ask user!
+      const avgUnit = hist.reduce((a, b) => a + b.unitPrice, 0) / hist.length;
+      const avgCarton = hist.reduce((a, b) => a + b.cartonPrice, 0) / hist.length;
+      const distUnit = Math.abs(rawPrice - avgUnit) / (avgUnit || 1);
+      const distCarton = Math.abs(rawPrice - avgCarton) / (avgCarton || 1);
+      if (distUnit < 0.35 && distUnit < distCarton) return 'unit';
+      if (distCarton < 0.35 && distCarton < distUnit) return 'carton';
+      return null;
+    }
+
+    function commitQuote({ date, item, supplier, price, priceType, pack, note }) {
+      const pCount = Number(pack) || state.packSizes[item] || 1;
+      const unitPrice = priceType === 'unit' ? Number(price) : Number(price) / pCount;
+      const cartonPrice = priceType === 'carton' ? Number(price) : Number(price) * pCount;
+      if (pCount > 0 && !state.packSizes[item]) {
+        state.packSizes[item] = pCount;
+      }
+      const rating = evaluatePriceRating(item, unitPrice);
+      state.quotes.unshift({
+        id: `q-${Date.now()}`,
+        date: date || todayKey(),
+        item,
+        supplier,
+        unitPrice: Number(unitPrice.toFixed(2)),
+        cartonPrice: Number(cartonPrice.toFixed(2)),
+        pack: pCount,
+        note: note || ''
+      });
+      saveState();
+      syncDatalists();
+      renderQuotes();
+      renderCompareResult();
+      showToast(`اتسجل العرض (${rating.label}) · القطعة ${unitPrice.toFixed(2)} ج.م`);
+    }
+
+    function renderCompareResult() {
+      const box = document.getElementById('compareResultBox');
+      const itemName = document.getElementById('compareItemInput').value.trim();
+      if (!itemName) {
+        box.innerHTML = `<div class="app-elevated rounded-2xl p-4 text-sm app-muted font-bold">اختر أو اكتب اسم صنف فوق عشان تشوف أقل سعر ومقارنة الموردين خلال آخر ${state.searchWindowDays} يوم.</div>`;
+        return;
+      }
+      const rows = getItemHistory(itemName, state.searchWindowDays);
+      if (rows.length === 0) {
+        box.innerHTML = `<div class="app-elevated rounded-2xl p-4 text-sm app-muted font-bold">لا توجد عروض مسجلة لـ «${escapeHtml(itemName)}» خلال آخر ${state.searchWindowDays} يوم.</div>`;
+        return;
+      }
+      const sorted = [...rows].sort((a, b) => a.unitPrice - b.unitPrice);
+      const best = sorted[0];
+      const avg = rows.reduce((a, b) => a + b.unitPrice, 0) / rows.length;
+      const shortRows = getItemHistory(itemName, state.shortWindowDays).sort((a, b) => a.unitPrice - b.unitPrice);
+
+      box.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+          <div class="rounded-2xl p-4 border border-emerald-500/40 bg-emerald-500/10">
+            <div class="text-xs font-bold text-emerald-300">أقل سعر (${state.searchWindowDays} يوم)</div>
+            <div class="text-2xl font-black text-emerald-400 tabular-nums mt-0.5">${best.unitPrice.toFixed(2)} ج.م <span class="text-xs font-bold">/ قطعة</span></div>
+            <div class="text-xs font-bold mt-1">🏢 ${escapeHtml(best.supplier)} · ${escapeHtml(best.date)}</div>
+          </div>
+          <div class="rounded-2xl p-4 border border-cyan-500/40 bg-cyan-500/10">
+            <div class="text-xs font-bold text-cyan-300">أقل كرتونة</div>
+            <div class="text-2xl font-black text-cyan-400 tabular-nums mt-0.5">${best.cartonPrice.toFixed(2)} ج.م</div>
+            <div class="text-xs font-bold mt-1">العبوة: ${best.pack} قطعة</div>
+          </div>
+          <div class="rounded-2xl p-4 border border-amber-500/40 bg-amber-500/10">
+            <div class="text-xs font-bold text-amber-300">متوسط السعر (${rows.length} عرض)</div>
+            <div class="text-2xl font-black text-amber-400 tabular-nums mt-0.5">${avg.toFixed(2)} ج.م <span class="text-xs font-bold">/ قطعة</span></div>
+            <div class="text-xs font-bold mt-1">آخر ${state.shortWindowDays} يوم: ${shortRows.length} عرض</div>
+          </div>
+        </div>
+        <div class="space-y-2">
+          ${sorted.map((r, i) => {
+            const rating = evaluatePriceRating(r.item, r.unitPrice);
+            return `
+              <div class="app-elevated rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+                <div class="font-bold text-sm">
+                  ${i === 0 ? '🏆 ' : ''}${escapeHtml(r.supplier)}
+                  <span class="app-soft text-xs mr-2">${escapeHtml(r.date)}</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="font-black text-sm tabular-nums">${r.unitPrice.toFixed(2)} ج.م/قطعة</span>
+                  <span class="app-muted text-xs tabular-nums">(${r.cartonPrice.toFixed(0)} ج.م كرتونة)</span>
+                  <span class="px-2 py-0.5 rounded-lg text-xs font-bold" style="color: ${rating.color}; background: ${rating.color}22;">${rating.label}</span>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderQuotes() {
+      document.getElementById('searchWindowDaysInput').value = state.searchWindowDays;
+      document.getElementById('shortWindowDaysInput').value = state.shortWindowDays;
+      const qFilter = document.getElementById('quoteTableFilter').value.trim().toLowerCase();
+      const rows = state.quotes.filter((q) => {
+        if (!qFilter) return true;
+        return `${q.item} ${q.supplier}`.toLowerCase().includes(qFilter);
+      }).slice(0, 60);
+
+      const container = document.getElementById('quotesList');
+      if (rows.length === 0) {
+        container.innerHTML = `<div class="app-elevated rounded-2xl p-5 text-center app-muted font-bold">مفيش عروض مسجلة بالبحث ده.</div>`;
+        return;
+      }
+      container.innerHTML = rows.map((r) => {
+        const rating = evaluatePriceRating(r.item, r.unitPrice);
+        return `
+          <div class="app-elevated rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="min-w-0 flex-1">
+              <div class="font-extrabold text-base truncate">${escapeHtml(r.item)}</div>
+              <div class="text-xs app-muted font-bold mt-0.5">🏢 ${escapeHtml(r.supplier)} · ${escapeHtml(r.date)} · ${r.pack} قطعة/كرتونة</div>
+            </div>
+            <div class="flex items-center gap-2.5 shrink-0">
+              <div class="text-left">
+                <div class="font-black text-base tabular-nums">${r.unitPrice.toFixed(2)} ج.م</div>
+                <div class="text-xs app-muted tabular-nums">الكرتونة ${r.cartonPrice.toFixed(2)}</div>
+              </div>
+              <span class="px-3 py-1 rounded-xl text-xs font-extrabold" style="color: ${rating.color}; background: ${rating.color}22; border: 1px solid ${rating.color}55;">${rating.label}</span>
+              <button type="button" data-quote-delete="${escapeHtml(r.id)}" class="w-8 h-8 rounded-lg app-surface flex items-center justify-center text-rose-400" aria-label="حذف">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    // ---- TODAY'S ORDERS ----
+    function renderOrders() {
+      const dateInput = document.getElementById('ordersDateFilter');
+      if (!dateInput.value) dateInput.value = todayKey();
+      const targetDate = dateInput.value;
+
+      const dayOrders = state.orders.filter((o) => o.date === targetDate);
+      const groups = {};
+      let grand = 0;
+      dayOrders.forEach((o) => {
+        if (!groups[o.supplier]) groups[o.supplier] = [];
+        groups[o.supplier].push(o);
+        grand += (Number(o.qty) || 0) * (Number(o.price) || 0);
+      });
+      document.getElementById('ordersGrandTotal').textContent = `${grand.toLocaleString('en-US', { maximumFractionDigits: 2 })} ج.م`;
+
+      const container = document.getElementById('ordersGroupedContainer');
+      const suppliers = Object.keys(groups);
+      if (suppliers.length === 0) {
+        container.innerHTML = `<div class="app-surface rounded-3xl p-8 text-center app-muted font-bold">مفيش أوردرات مسجلة ليوم ${escapeHtml(targetDate)}.</div>`;
+        return;
+      }
+
+      container.innerHTML = suppliers.map((sup) => {
+        const items = groups[sup];
+        const supTotal = items.reduce((s, o) => s + (Number(o.qty) || 0) * (Number(o.price) || 0), 0);
+        const delivery = items.find((o) => o.delivery)?.delivery || 'غير محدد';
+        return `
+          <div class="app-surface rounded-3xl p-4 sm:p-5 space-y-3" style="border-right: 5px solid #f59e0b;">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b" style="border-color: var(--border);">
+              <div>
+                <h3 class="text-lg font-black">🏢 ${escapeHtml(sup)}</h3>
+                <div class="text-xs app-muted font-bold">ميعاد التسليم: ${escapeHtml(delivery)} · ${items.length} صنف</div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-400 font-black tabular-nums">${supTotal.toLocaleString('en-US', { maximumFractionDigits: 2 })} ج.م</span>
+                <button type="button" data-copy-order="${escapeHtml(sup)}" class="px-3 py-1.5 rounded-xl app-elevated text-xs font-bold hover:border-cyan-400">نسخ للمورد</button>
+                <button type="button" data-wa-order="${escapeHtml(sup)}" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-500">إرسال واتساب</button>
+              </div>
+            </div>
+            <div class="space-y-2">
+              ${items.map((o) => {
+                const line = (Number(o.qty) || 0) * (Number(o.price) || 0);
+                return `
+                  <div class="app-elevated rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+                    <div class="font-bold text-sm flex-1 min-w-[160px]">${escapeHtml(o.item)}</div>
+                    <div class="flex items-center gap-2 text-xs sm:text-sm font-bold tabular-nums">
+                      <span>${o.qty} كرتونة × ${Number(o.price).toFixed(2)}</span>
+                      <span class="text-amber-400 font-black">= ${line.toLocaleString('en-US', { maximumFractionDigits: 2 })}</span>
+                      <select data-order-status="${escapeHtml(o.id)}" class="app-input rounded-lg px-2 py-1 text-xs font-bold">
+                        ${['مسودة','اتبعت','اتأكد','وصل المخزن'].map((st) => `<option value="${st}" ${o.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+                      </select>
+                      <button type="button" data-order-delete="${escapeHtml(o.id)}" class="text-rose-400 p-1" aria-label="حذف"><i data-lucide="x" class="w-4 h-4"></i></button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function buildSupplierOrderText(sup) {
+      const targetDate = document.getElementById('ordersDateFilter').value || todayKey();
+      const items = state.orders.filter((o) => o.date === targetDate && o.supplier === sup);
+      let total = 0;
+      const lines = items.map((o, i) => {
+        const lineTotal = (Number(o.qty) || 0) * (Number(o.price) || 0);
+        total += lineTotal;
+        return `${i + 1}) ${o.item} — الكمية: ${o.qty} × ${Number(o.price).toFixed(2)} = ${lineTotal.toFixed(2)} ج.م`;
+      });
+      const delivery = items.find((o) => o.delivery)?.delivery || '';
+      return `أوردر شراء (${targetDate})\nالمورد: ${sup}\n\n${lines.join('\n')}\n\nالإجمالي: ${total.toFixed(2)} ج.م${delivery ? `\nميعاد التسليم: ${delivery}` : ''}`;
+    }
+
+    function copyTextFallback(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('تم نسخ النص بنجاح')).catch(() => legacyCopy(text));
+      } else {
+        legacyCopy(text);
+      }
+    }
+
+    function legacyCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('تم نسخ النص بنجاح'); } catch (e) { showToast('انسخ النص يدوياً'); }
+      document.body.removeChild(ta);
+    }
+
+    // ---- ATTENDANCE & SALARY (26 -> 25 Cycle, 30 days, 10h, 9AM-7PM, Sunday 2x, 0 grace) ----
+    function getCurrentCycle() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = now.getMonth();
+      const d = now.getDate();
+      let start, end;
+      if (d >= 26) {
+        start = new Date(y, m, 26);
+        end = new Date(y, m + 1, 25);
+      } else {
+        start = new Date(y, m - 1, 26);
+        end = new Date(y, m, 25);
+      }
+      const fmt = (dt) => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+      return { startKey: fmt(start), endKey: fmt(end), start, end };
+    }
+
+    function timeToMins(tStr) {
+      if (!tStr) return null;
+      const [h, m] = tStr.split(':').map(Number);
+      if (Number.isNaN(h) || Number.isNaN(m)) return null;
+      return h * 60 + m;
+    }
+
+    function calcDayAttendance(rec) {
+      const dailyRate = (Number(state.salary) || 12400) / 30;
+      const hourRate = dailyRate / 10;
+      const minRate = hourRate / 60;
+      const [y, m, d] = rec.date.split('-').map(Number);
+      const isSunday = new Date(y, m - 1, d).getDay() === 0;
+
+      const inM = timeToMins(rec.inTime);
+      const outM = timeToMins(rec.outTime);
+      let workedMins = 0;
+      let lateMins = 0;
+      let overtimeMins = 0;
+      let bonus = 0;
+      let deduction = 0;
+
+      if (inM !== null && outM !== null && outM > inM) {
+        workedMins = outM - inM;
+        if (isSunday) {
+          // Sunday worked = 2 days total; base salary already covers 1 day rest, so +1 full day bonus!
+          bonus += dailyRate;
+          if (workedMins > 600) {
+            overtimeMins = workedMins - 600;
+            bonus += overtimeMins * minRate; // 1x
+          }
+        } else {
+          // Standard 09:00 (540) to 19:00 (1140) = 600 mins, ZERO grace period
+          if (inM > 540) lateMins += (inM - 540);
+          if (outM < 1140) lateMins += (1140 - outM);
+          if (inM < 540) overtimeMins += (540 - inM);
+          if (outM > 1140) overtimeMins += (outM - 1140);
+          deduction = lateMins * minRate * 2; // 1 hour late = 2 hours deducted
+          bonus = overtimeMins * minRate; // 1 hour OT = 1 hour paid
+        }
+      }
+      return { isSunday, workedMins, lateMins, overtimeMins, bonus, deduction, dailyRate, hourRate };
+    }
+
+    function renderAttendance() {
+      const cycle = getCurrentCycle();
+      document.getElementById('cycleLabel').textContent = `من ${cycle.startKey} إلى ${cycle.endKey}`;
+      const salary = Number(state.salary) || 12400;
+      const dailyRate = salary / 30;
+      const hourRate = dailyRate / 10;
+
+      const cycleAtt = state.attendance.filter((r) => r.date >= cycle.startKey && r.date <= cycle.endKey)
+        .sort((a, b) => b.date.localeCompare(a.date));
+      const cycleAdj = state.adjustments.filter((a) => a.date >= cycle.startKey && a.date <= cycle.endKey);
+
+      let totalLateMins = 0, totalOtMins = 0, totalBonus = 0, totalDed = 0, sundaysWorked = 0;
+      cycleAtt.forEach((r) => {
+        const c = calcDayAttendance(r);
+        totalLateMins += c.lateMins;
+        totalOtMins += c.overtimeMins;
+        totalBonus += c.bonus;
+        totalDed += c.deduction;
+        if (c.isSunday && c.workedMins > 0) sundaysWorked += 1;
+      });
+
+      let adjBonus = 0, adjDed = 0;
+      cycleAdj.forEach((a) => {
+        if (a.type === 'bonus') adjBonus += Number(a.amount) || 0;
+        else adjDed += Number(a.amount) || 0;
+      });
+
+      const netPay = salary + totalBonus + adjBonus - totalDed - adjDed;
+
+      document.getElementById('salaryKpiGrid').innerHTML = `
+        <div class="app-surface rounded-2xl p-4" style="border-top: 3px solid #06b6d4;">
+          <div class="text-xs app-muted font-bold">الأساسي (${dailyRate.toFixed(2)}/يوم)</div>
+          <div class="text-2xl font-black text-cyan-400 tabular-nums mt-1">${salary.toLocaleString('en-US')}</div>
+          <div class="text-xs app-soft">الساعة: ${hourRate.toFixed(2)} ج.م</div>
+        </div>
+        <div class="app-surface rounded-2xl p-4" style="border-top: 3px solid #10b981;">
+          <div class="text-xs app-muted font-bold">إضافي + أحد (${sundaysWorked})</div>
+          <div class="text-2xl font-black text-emerald-400 tabular-nums mt-1">+${(totalBonus + adjBonus).toFixed(0)}</div>
+          <div class="text-xs app-soft">${(totalOtMins / 60).toFixed(1)} ساعة إضافي</div>
+        </div>
+        <div class="app-surface rounded-2xl p-4" style="border-top: 3px solid #ef4444;">
+          <div class="text-xs app-muted font-bold">تأخير (×2) + سلف/خصم</div>
+          <div class="text-2xl font-black text-rose-400 tabular-nums mt-1">-${(totalDed + adjDed).toFixed(0)}</div>
+          <div class="text-xs app-soft">${totalLateMins} دقيقة تأخير</div>
+        </div>
+        <div class="app-surface rounded-2xl p-4" style="border-top: 3px solid #8b5cf6;">
+          <div class="text-xs app-muted font-bold">صافي القبض يوم 1</div>
+          <div class="text-2xl font-black text-violet-400 tabular-nums mt-1">${netPay.toFixed(0)} ج.م</div>
+          <div class="text-xs app-soft">محسوب تلقائياً</div>
+        </div>
+      `;
+
+      const tRec = state.attendance.find((r) => r.date === todayKey());
+      document.getElementById('todayPunchStatus').innerHTML = tRec
+        ? `<span>بصمة اليوم (${todayKey()}): دخول <strong class="text-emerald-400">${tRec.inTime || '—'}</strong> · خروج <strong class="text-rose-400">${tRec.outTime || '—'}</strong></span>`
+        : `<span class="app-muted">لسه مبصمتش دخول النهاردة (${todayKey()})</span>`;
+
+      document.getElementById('adjustmentsList').innerHTML = cycleAdj.length === 0
+        ? `<div class="text-xs app-soft text-center py-2">لا توجد سلف أو مكافآت في الدورة دي.</div>`
+        : cycleAdj.map((a) => `
+          <div class="app-elevated rounded-xl px-3 py-2 flex items-center justify-between text-xs font-bold">
+            <span>${a.type === 'bonus' ? '🟢 مكافأة' : a.type === 'advance' ? '🟠 سلفة' : '🔴 خصم'} · ${escapeHtml(a.note || a.date)}</span>
+            <div class="flex items-center gap-2">
+              <span class="tabular-nums ${a.type === 'bonus' ? 'text-emerald-400' : 'text-rose-400'}">${a.type === 'bonus' ? '+' : '-'}${Number(a.amount).toFixed(0)}</span>
+              <button type="button" data-adj-del="${escapeHtml(a.id)}" class="text-rose-400">×</button>
+            </div>
+          </div>
+        `).join('');
+
+      const logBox = document.getElementById('attendanceLogContainer');
+      if (cycleAtt.length === 0) {
+        logBox.innerHTML = `<div class="app-elevated rounded-2xl p-6 text-center app-muted font-bold">لسه مفيش بصمات متسجلة في الدورة الحالية. اضغط «بصمة دخول الآن» أو ضيف يوم يدوياً.</div>`;
+      } else {
+        logBox.innerHTML = cycleAtt.map((r) => {
+          const c = calcDayAttendance(r);
+          return `
+            <div class="app-elevated rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="font-extrabold text-sm">${escapeHtml(r.date)} ${c.isSunday ? '<span class="text-amber-400 text-xs mr-1">(أحد ×2)</span>' : ''}</div>
+                <div class="text-xs app-muted font-bold">دخول: ${r.inTime || '—'} · خروج: ${r.outTime || '—'} ${r.note ? `· ${escapeHtml(r.note)}` : ''}</div>
+              </div>
+              <div class="flex items-center gap-3 text-xs font-extrabold tabular-nums">
+                ${c.lateMins > 0 ? `<span class="text-rose-400">تأخير ${c.lateMins} د (-${c.deduction.toFixed(1)})</span>` : ''}
+                ${c.bonus > 0 ? `<span class="text-emerald-400">+${c.bonus.toFixed(1)} ج.م</span>` : ''}
+                <button type="button" data-att-del="${escapeHtml(r.date)}" class="text-rose-400 p-1"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    // ---- REPORTS & CHARTS ----
+    function renderCharts() {
+      if (typeof Chart === 'undefined') return;
+      const textColor = state.theme === 'light' ? '#334155' : '#e2e8f0';
+
+      // Depts chart
+      const deptLabels = state.departments.map((d) => d.name);
+      const deptCounts = state.departments.map((d) => state.tasks.filter((t) => t.deptId === d.id).length);
+      const deptColors = state.departments.map((d) => d.color);
+      if (charts.depts) charts.depts.destroy();
+      charts.depts = new Chart(document.getElementById('chartDepts'), {
+        type: 'doughnut',
+        data: { labels: deptLabels, datasets: [{ data: deptCounts, backgroundColor: deptColors, borderWidth: 0 }] },
+        options: { maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: textColor, font: { family: 'Cairo', weight: 'bold' } } } } }
+      });
+
+      // Status chart
+      const sKeys = Object.keys(STATUS_META);
+      if (charts.status) charts.status.destroy();
+      charts.status = new Chart(document.getElementById('chartStatus'), {
+        type: 'bar',
+        data: {
+          labels: sKeys.map((k) => STATUS_META[k].label),
+          datasets: [{ data: sKeys.map((k) => state.tasks.filter((t) => t.status === k).length), backgroundColor: sKeys.map((k) => STATUS_META[k].color), borderRadius: 8 }]
+        },
+        options: {
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: textColor, font: { family: 'Cairo', size: 11 } }, grid: { display: false } },
+            y: { ticks: { color: textColor, stepSize: 1 }, grid: { color: 'rgba(148,163,184,0.15)' } }
+          }
+        }
+      });
+
+      // Quotes rating pie
+      let good = 0, mid = 0, exp = 0;
+      state.quotes.forEach((q) => {
+        const r = evaluatePriceRating(q.item, q.unitPrice).label;
+        if (r === 'حلو جداً') good++;
+        else if (r === 'وسط') mid++;
+        else if (r === 'غالي') exp++;
+      });
+      if (charts.quotes) charts.quotes.destroy();
+      charts.quotes = new Chart(document.getElementById('chartQuotes'), {
+        type: 'pie',
+        data: {
+          labels: ['حلو جداً', 'وسط', 'غالي'],
+          datasets: [{ data: [good, mid, exp], backgroundColor: ['#10b981', '#f59e0b', '#ef4444'], borderWidth: 0 }]
+        },
+        options: { maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: textColor, font: { family: 'Cairo', weight: 'bold' } } } } }
+      });
+
+      // Manage depts list
+      renderAliases();
+      document.getElementById('manageDeptsList').innerHTML = state.departments.map((d) => `
+        <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-sm font-bold text-white" style="background: ${d.color};">
+          <span>${escapeHtml(d.name)}</span>
+          ${state.departments.length > 1 ? `<button type="button" data-dept-del="${escapeHtml(d.id)}" class="bg-black/25 rounded-full w-5 h-5 flex items-center justify-center text-xs">×</button>` : ''}
+        </span>
+      `).join('');
+
+      document.getElementById('privateSheetUrl').value = state.privateSheetUrl || '';
+      document.getElementById('workSheetUrl').value = state.workSheetUrl || '';
+      document.getElementById('settingSalary').value = state.salary || 12400;
+      document.getElementById('settingPin').value = state.pin || '25102026';
+      document.getElementById('settingReminderMins').value = state.reminderMins || 60;
+    }
+
+    // ---- REMINDERS (Hourly + 7:00 PM check-in) ----
+    function checkReminders() {
+      const now = new Date();
+      const pending = state.tasks.filter((t) => t.status !== 'done' && t.status !== 'cancelled');
+      const dot = document.getElementById('notifDot');
+      const banner = document.getElementById('reminderBanner');
+      const text = document.getElementById('reminderBannerText');
+
+      if (pending.length === 0) {
+        dot.classList.add('hidden');
+        banner.classList.add('hidden');
+        return;
+      }
+      dot.classList.remove('hidden');
+      const ess = pending.filter((t) => t.priority === 'essential').length;
+
+      if (now.getHours() >= 19) {
+        text.textContent = `الساعة عدّت 7 م: خلّصت شغلك؟ لسه عندك ${pending.length} مهام متبقية (${ess} ضرورية).`;
+        banner.classList.remove('hidden');
+      } else {
+        text.textContent = `تذكير: عندك ${pending.length} مهام غير مكتملة (${ess} ضرورية) — اضغط لمراجعتها.`;
+      }
+    }
+
+    // ---- SMART ARABIC NORMALIZER, ALIASES & FUZZY MATCHER ----
+    function normalizeAr(str) {
+      return String(str || '')
+        .toLowerCase()
+        .replace(/[أإآٱ]/g, 'ا')
+        .replace(/ة/g, 'ه')
+        .replace(/ى/g, 'ي')
+        .replace(/[ً-ْ]/g, '')
+        .replace(/[-_.,،:\/()]+/g, ' ')
+        .replace(/ال(\d+)/g, '$1')
+        .replace(/([a-z؀-ۿ])(\d)/gi, '$1 $2')
+        .replace(/(\d)([a-z؀-ۿ])/gi, '$1 $2')
+        .replace(/\bال([؀-ۿ]{2,})/g, '$1')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function expandAliases(text) {
+      let out = String(text || '');
+      const entries = Object.entries(state.aliases || {}).sort((a, b) => b[0].length - a[0].length);
+      const normOut = normalizeAr(out);
+      for (const [aliasKey, targetVal] of entries) {
+        const nk = normalizeAr(aliasKey);
+        if (!nk) continue;
+        if (normOut.includes(nk)) {
+          // Replace case/hamza-insensitively by appending canonical target if fuzzy token match
+          const re = new RegExp(aliasKey.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+          if (re.test(out)) {
+            out = out.replace(re, targetVal);
+          } else {
+            out = `${out} ${targetVal}`;
+          }
+        }
+      }
+      return out;
+    }
+
+    function getAllKnownItems() {
+      const set = new Set([
+        ...Object.keys(state.packSizes || {}),
+        ...state.quotes.map((q) => q.item),
+        ...state.orders.map((o) => o.item)
+      ]);
+      return Array.from(set).filter(Boolean);
+    }
+
+    function fuzzySearchList(query, list, limit = 4, strictNumbers = true) {
+      const expanded = expandAliases(query);
+      const nq = normalizeAr(expanded);
+      if (!nq) return [];
+      const qTokens = nq.split(' ').filter((w) => w.length >= 1 && !['في','من','علي','الي','او','ب','ل','سعر','عرض','مغلفه','ال','قال','قالت','عطاني','اداني','السعر','دا','ده','حلو','ولا','لا','كويس','غالي','رخيص'].includes(w));
+      const qNums = qTokens.filter((w) => /^\d+$/.test(w));
+
+      const scored = list.map((candidate) => {
+        const nc = normalizeAr(candidate);
+        const cNums = nc.split(' ').filter((w) => /^\d+$/.test(w));
+        if (strictNumbers && qNums.length > 0) {
+          const allNumsPresent = qNums.every((num) => cNums.includes(num));
+          if (!allNumsPresent) return { value: candidate, score: -999 };
+        }
+        let score = 0;
+        if (nc === nq) score += 100;
+        else if (nc.includes(nq)) score += 60;
+
+        let matchedTokens = 0;
+        qTokens.forEach((tok) => {
+          if (nc.includes(tok)) {
+            matchedTokens += 1;
+            score += /^\d+$/.test(tok) ? 24 : (tok.length >= 3 ? 12 : 6);
+          }
+        });
+        if (qNums.length > 0) {
+          qNums.forEach((num) => {
+            if (cNums.includes(num)) score += 18;
+          });
+        }
+        if (matchedTokens === qTokens.length && qTokens.length > 0) score += 25;
+        return { value: candidate, score };
+      });
+
+      return scored
+        .filter((x) => x.score >= 12)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, limit)
+        .map((x) => x.value);
+    }
+
+    function matchSupplierFuzzy(text) {
+      const norm = normalizeAr(expandAliases(text));
+      const exact = state.suppliers.find((s) => norm.includes(normalizeAr(s)));
+      if (exact) return exact;
+      const matches = fuzzySearchList(text, state.suppliers, 1, false);
+      return matches[0] || '';
+    }
+
+    function extractEgyptianTime(text) {
+      const m = text.match(/(\d{1,2})(?:\s*(?::|\s+و\s*|\s+)\s*(ربع|نص|نصف|تلت|ثلث|\d{1,2}))?/);
+      if (!m) return '';
+      let h = Number(m[1]);
+      if (h > 23) return '';
+      let min = 0;
+      if (m[2]) {
+        if (m[2] === 'ربع') min = 15;
+        else if (m[2] === 'نص' || m[2] === 'نصف') min = 30;
+        else if (m[2] === 'تلت' || m[2] === 'ثلث') min = 20;
+        else min = Math.min(59, Number(m[2]) || 0);
+      }
+      if (/بالليل|مساء|م|عصرا|ظهرا/.test(text) && h < 12) h += 12;
+      return `${String(h).padStart(2, '0')}:${String(min).padStart(2, '0')}`;
+    }
+
+    function findBestTaskMatch(queryText) {
+      const nq = normalizeAr(expandAliases(queryText));
+      const words = nq.split(' ').filter((w) => w.length >= 2);
+      let best = null;
+      let bestScore = 0;
+      state.tasks.forEach((t) => {
+        const hay = normalizeAr(`${t.title} ${t.supplier || ''}`);
+        let sc = 0;
+        if (hay.includes(nq)) sc += 50;
+        words.forEach((w) => { if (hay.includes(w)) sc += 10; });
+        if (sc > bestScore) { bestScore = sc; best = t; }
+      });
+      return bestScore >= 10 ? best : null;
+    }
+
+    // ---- ALL-IN-ONE VOICE COMMAND PARSER ----
+    const SpeechCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let isListening = false;
+
+    function extractSpokenPrice(raw) {
+      const text = String(raw || '').replace(/,/g, '');
+      // Prefer number right after price preposition: بـ 465 / ب 465 / بسعر 465 / سعره 465 / على 465
+      const m = text.match(/(?:بسعر|سعر[هة]?|عامل|عاملة|بـ|(?:\s|^)ب\s*|على|بمبلغ)\s*(\d+(?:\.\d+)?)/i);
+      if (m) return Number(m[1]);
+      // Fallback: last standalone number (not glued to "ال" or "ق")
+      const clean = text.replace(/ال\s*\d+/g, ' ').replace(/\d+\s*ق(?:\s|$)/g, ' ');
+      const nums = clean.match(/(\d+(?:\.\d+)?)/g);
+      if (nums && nums.length > 0) return Number(nums[nums.length - 1]);
+      const allNums = text.match(/(\d+(?:\.\d+)?)/g);
+      return allNums ? Number(allNums[allNums.length - 1]) : '';
+    }
+
+    function parseVoiceCommand(raw) {
+      const text = raw.trim();
+      const expanded = expandAliases(text);
+      const nt = normalizeAr(text);
+
+      // 0. Voice guide help
+      if (/ايه الاوامر|الاوامر الصوتيه|مساعده|دليل الاوامر/.test(nt)) {
+        return { kind: 'open_guide', label: 'فتح دليل الأوامر الصوتية', transcript: text };
+      }
+
+      // 1. Add custom alias ("خلي كلمة X معناها Y")
+      const aliasMatch = text.match(/(?:خل[يّ]?|ضيف|سجل)\s*(?:كلمة|اختصار)?\s*(.+?)\s+(?:معناها|تساوي|بدل|يعني)\s+(.+)/i);
+      if (aliasMatch) {
+        return { kind: 'add_alias', from: aliasMatch[1].trim(), to: aliasMatch[2].trim(), transcript: text };
+      }
+
+      // 2. Theme / Navigation / Lock / Sync / Backup
+      if (/اموليد|أموليد/.test(nt) && /شغل|حول|افتح|مود|خلي/.test(nt)) {
+        return { kind: 'set_theme', theme: 'amoled', label: 'تفعيل أموليد ملون', transcript: text };
+      }
+      if (/دارك|ليلي|غامق/.test(nt) && /شغل|حول|افتح|مود|خلي/.test(nt)) {
+        return { kind: 'set_theme', theme: 'dark', label: 'تفعيل دارك مود', transcript: text };
+      }
+      if (/نورمال|فاتح|عادي/.test(nt) && /شغل|حول|افتح|مود|خلي/.test(nt)) {
+        return { kind: 'set_theme', theme: 'light', label: 'تفعيل نورمال مود (فاتح)', transcript: text };
+      }
+      if (/(?:اقفل|اكتم|وقف)\s*الصوت/.test(nt)) {
+        return { kind: 'set_tts', enabled: false, label: 'كتم الرد الصوتي', transcript: text };
+      }
+      if (/(?:شغل|افتح)\s*الصوت/.test(nt)) {
+        return { kind: 'set_tts', enabled: true, label: 'تشغيل الرد الصوتي', transcript: text };
+      }
+      if (/اقفل\s*(?:التطبيق|البرنامج)/.test(nt)) {
+        return { kind: 'lock_app', label: 'قفل التطبيق بالرقم السري', transcript: text };
+      }
+      if (/مزامنه|ارفع\s*للشيت|حدث\s*الشيت/.test(nt)) {
+        return { kind: 'sync_sheet', label: 'مزامنة مع Google Sheet', transcript: text };
+      }
+      if (/نسخه\s*احتياطيه|صدر\s*نسخه/.test(nt)) {
+        return { kind: 'export_backup', label: 'تصدير نسخة احتياطية JSON', transcript: text };
+      }
+      if (/^افتح\s+/.test(nt) || /^روح\s+/.test(nt)) {
+        if (/مهام|تاسك/.test(nt)) return { kind: 'nav', tab: 'tasks', label: 'فتح تبويب المهام', transcript: text };
+        if (/اسعار|عروض|سعر/.test(nt)) return { kind: 'nav', tab: 'quotes', label: 'فتح تبويب عروض الأسعار', transcript: text };
+        if (/اوردر|طلبات/.test(nt)) return { kind: 'nav', tab: 'orders', label: 'فتح تبويب أوردرات اليوم', transcript: text };
+        if (/بصم|مرتب/.test(nt)) return { kind: 'nav', tab: 'attendance', label: 'فتح تبويب البصمة والمرتب', transcript: text };
+        if (/تقارير|اعدادات|احصائيات|رسومات/.test(nt)) return { kind: 'nav', tab: 'reports', label: 'فتح التقارير والإعدادات', transcript: text };
+      }
+
+      // 3. Attendance & Salary
+      if (/بصم\s*دخول|سجل\s*دخول|انا\s*جيت/.test(nt)) {
+        const t = extractEgyptianTime(text);
+        if (t && /الساعه|ساعه|\d/.test(text)) {
+          return { kind: 'manual_punch', type: 'in', time: t, date: /امبارح/.test(nt) ? offsetDay(todayKey(), -1) : todayKey(), transcript: text };
+        }
+        return { kind: 'punch_in', label: 'تسجيل بصمة دخول الآن', transcript: text };
+      }
+      if (/بصم\s*خروج|سجل\s*خروج|انا\s*ماشي|انا\s*مروح/.test(nt)) {
+        const t = extractEgyptianTime(text);
+        if (t && /الساعه|ساعه|\d/.test(text)) {
+          return { kind: 'manual_punch', type: 'out', time: t, date: /امبارح/.test(nt) ? offsetDay(todayKey(), -1) : todayKey(), transcript: text };
+        }
+        return { kind: 'punch_out', label: 'تسجيل بصمة خروج الآن', transcript: text };
+      }
+      if (/(?:سجل|ضيف)?\s*(سلفه|مكافاه|بونص|خصم)\s+.*?(\d+)/.test(nt)) {
+        const m = nt.match(/(سلفه|مكافاه|بونص|خصم)\s+.*?(\d+(?:\.\d+)?)/);
+        const type = m[1].includes('مكاف') || m[1].includes('بونص') ? 'bonus' : m[1].includes('سلف') ? 'advance' : 'deduction';
+        return { kind: 'add_adjustment', adjType: type, amount: Number(m[2]), note: text, transcript: text };
+      }
+      if (/مرتبي|القبض|حساب\s*مرتبي|عليا\s*كام|تاخير|اضافي|امتي\s*القبض/.test(nt)) {
+        return { kind: 'salary_info', label: 'عرض حساب المرتب والتأخير والإضافي', transcript: text };
+      }
+
+      // 4. Add Department / Supplier / Item Pack
+      const newDeptMatch = text.match(/(?:ضيف|أضف|اعمل)\s*قسم\s*(?:جديد)?\s*(?:اسمه)?\s*(.+)/i);
+      if (newDeptMatch) {
+        return { kind: 'add_dept', name: newDeptMatch[1].trim(), transcript: text };
+      }
+      const newSupMatch = text.match(/(?:ضيف|أضف|سجل)\s*مورد\s*(?:جديد)?\s*(?:اسمه)?\s*(.+)/i);
+      if (newSupMatch) {
+        return { kind: 'add_supplier', name: newSupMatch[1].trim(), transcript: text };
+      }
+      const packMatch = text.match(/(?:سجل|ضيف)\s*صنف\s*(?:جديد)?\s*(.+?)\s+(?:الكرتون[هة]?|العبو[هة]?)\s*(?:فيها)?\s*(\d+)/i);
+      if (packMatch) {
+        return { kind: 'add_pack', item: packMatch[1].trim(), pack: Number(packMatch[2]), transcript: text };
+      }
+
+      // 5. Settings (search window, short window, salary, reminder)
+      const shortWinMatch = text.match(/(?:المقارن[هة]?\s*القصير[هة]?|مقارن[هة]?\s*الموردين).*?(\d+)/i);
+      if (shortWinMatch) {
+        return { kind: 'set_short_window', days: Number(shortWinMatch[1]), transcript: text };
+      }
+      const winMatch = text.match(/(?:مد[هة]?\s*البحث|ايام\s*البحث).*?(\d+)/i);
+      if (winMatch) {
+        return { kind: 'set_window', days: Number(winMatch[1]), transcript: text };
+      }
+      const salMatch = text.match(/(?:غير|خل[يّ]?)\s*المرتب.*?(\d+)/i);
+      if (salMatch) {
+        return { kind: 'set_salary', salary: Number(salMatch[1]), transcript: text };
+      }
+      const remMatch = text.match(/(?:التنبيه|نبهني)\s*كل.*?(\d+)/i);
+      if (remMatch) {
+        return { kind: 'set_reminder', mins: Number(remMatch[1]), transcript: text };
+      }
+
+      // 6. Task filters / clearing completed
+      if (/امسح\s*(?:كل)?\s*المهام\s*المكتمله/.test(nt)) {
+        return { kind: 'clear_done_tasks', label: 'حذف كل المهام المكتملة', transcript: text };
+      }
+      if (/^(?:اعرض|وريني|هات)\s+.*مهام/.test(nt)) {
+        const dept = state.departments.find((d) => nt.includes(normalizeAr(d.name)));
+        const essOnly = /ضرور/.test(nt);
+        return { kind: 'filter_tasks', deptId: dept ? dept.id : 'all', essentialOnly: essOnly, label: `تصفية المهام${dept ? ` (${dept.name})` : ''}${essOnly ? ' (ضرورية بس)' : ''}`, transcript: text };
+      }
+
+      // 7. Orders totals / WhatsApp / copy / status
+      if (/اجمالي\s*اوردرات/.test(nt)) {
+        return { kind: 'orders_total', label: 'عرض إجمالي أوردرات اليوم', transcript: text };
+      }
+      const waMatch = text.match(/(?:ابعت|ارسل)\s*اوردر\s*(.+?)\s*(?:واتساب|واتس)?$/i);
+      if (waMatch) {
+        return { kind: 'wa_order', supplier: matchSupplierFuzzy(waMatch[1]) || waMatch[1].trim(), transcript: text };
+      }
+      const cpMatch = text.match(/(?:انسخ|نسخ)\s*اوردر\s*(.+)/i);
+      if (cpMatch) {
+        return { kind: 'copy_order', supplier: matchSupplierFuzzy(cpMatch[1]) || cpMatch[1].trim(), transcript: text };
+      }
+      if (/اوردر/.test(nt) && /(اتبعت|اتاكد|تاكد|وصل)/.test(nt)) {
+        const st = /وصل/.test(nt) ? 'وصل المخزن' : /تاكد|اتاكد/.test(nt) ? 'اتأكد' : 'اتبعت';
+        return { kind: 'order_status', supplier: matchSupplierFuzzy(text), status: st, transcript: text };
+      }
+
+      // 8. Delete last quote
+      if (/امسح\s*اخر\s*عرض/.test(nt)) {
+        return { kind: 'delete_last_quote', label: 'حذف آخر عرض سعر مسجل', transcript: text };
+      }
+
+      // 8b. Natural compound quote + evaluate ("الصياد قال برايفت ال14 ب 465 السعر دا حلو ولا لا")
+      const wantsEval = /حلو\s*ولا|كويس\s*ولا|غالي\s*ولا|رخيص\s*ولا|سعر\s*(?:دا|ده)?\s*(?:حلو|كويس|غالي|مناسب)/.test(nt);
+      const hasSupplierSaid = /(?:قال|قالت|عطاني|اداني|بعت|بعتلي|عرض|سعر)/.test(nt) || Boolean(matchSupplierFuzzy(text));
+      const spokenPrice = extractSpokenPrice(text);
+      const hasPriceCue = /(?:بسعر|سعر[هة]?|عامل|عاملة|بـ|(?:\s|^)ب\s*\d)/.test(text);
+      if (spokenPrice && (hasPriceCue || hasSupplierSaid) && (wantsEval || /(?:قال|قالت|عطاني|اداني)/.test(nt))) {
+        const matchedSup = matchSupplierFuzzy(text);
+        let itemPhrase = expanded
+          .replace(/(?:بسعر|سعر[هة]?|عامل|عاملة|بـ|(?:\s|^)ب\s*|على|بمبلغ)\s*\d+(?:\.\d+)?/gi, ' ')
+          .replace(/(?:السعر|دا|ده|حلو|كويس|غالي|رخيص|ولا|لا|مناسب)/g, ' ');
+        if (matchedSup) itemPhrase = itemPhrase.replace(matchedSup, ' ');
+        const candidates = fuzzySearchList(itemPhrase, getAllKnownItems(), 4, true);
+        const expandedItem = expandAliases(itemPhrase.trim());
+        const fallbackItem = expandedItem !== itemPhrase.trim()
+          ? expandedItem.replace(itemPhrase.trim(), '').trim() || itemPhrase.trim()
+          : itemPhrase.replace(/\s+/g, ' ').trim();
+        return {
+          kind: 'add_quote',
+          supplier: matchedSup,
+          item: candidates[0] || fallbackItem,
+          candidates,
+          price: spokenPrice,
+          pack: '',
+          showEval: wantsEval,
+          transcript: text
+        };
+      }
+
+      // 9. Price evaluation ("سعر فاين 410 كويس ولا غالي؟")
+      if (/كويس\s*ولا\s*غالي|غالي\s*ولا\s*كويس|رخيص\s*ولا|حلو\s*ولا/.test(nt)) {
+        const candidates = fuzzySearchList(expanded, getAllKnownItems(), 4);
+        return { kind: 'eval_price', item: candidates[0] || '', candidates, price: spokenPrice, transcript: text };
+      }
+
+      // 10. Price comparison ("أقل سعر لـ ...")
+      const bestMatch = text.match(/(?:اقل|أقل|ارخص|أرخص|قارن\s*اسعار)\s*(?:سعر|اسعار)?(?:\s*لـ|\s*ل)?\s*(.+)/i);
+      if (bestMatch) {
+        const candidates = fuzzySearchList(bestMatch[1], getAllKnownItems(), 4);
+        return { kind: 'compare_item', item: candidates[0] || bestMatch[1].trim(), candidates, transcript: text };
+      }
+
+      // 11. Complete / Cancel / Postpone / Status update task
+      const doneMatch = text.match(/^(?:خلصت|انهي|أنهي|انا\s*خلصت|تم)\s+(.+)/i);
+      if (doneMatch) return { kind: 'update_task_status', query: doneMatch[1].trim(), status: 'done', transcript: text };
+      const cancelMatch = text.match(/^(?:الغي|إلغاء|الغى)\s+(.+)/i);
+      if (cancelMatch) return { kind: 'update_task_status', query: cancelMatch[1].trim(), status: 'cancelled', transcript: text };
+      const postMatch = text.match(/^(?:اجل|أجل|أجّل)\s+(.+?)(?:\s+لبكرة|\s+بكرة)?$/i);
+      if (postMatch) return { kind: 'update_task_status', query: postMatch[1].trim(), status: 'postponed', transcript: text };
+      if (/^(?:خلي|حول)\s+.*(انتظار\s*المورد|شغال\s*عليها|مطلوب[هة]?|ضروري)/.test(nt)) {
+        const st = /انتظار/.test(nt) ? 'waiting' : /شغال/.test(nt) ? 'in_progress' : /مطلوب/.test(nt) ? 'pending' : null;
+        const prio = /مش\s*ضروري/.test(nt) ? 'optional' : /ضروري/.test(nt) ? 'essential' : null;
+        return { kind: 'update_task_status', query: text.replace(/^(?:خلي|حول)\s+/i, ''), status: st, priority: prio, transcript: text };
+      }
+      const delTaskMatch = text.match(/^(?:امسح|احذف)\s*(?:مهمة|تاسك)?\s*(.+)/i);
+      if (delTaskMatch) return { kind: 'delete_task', query: delTaskMatch[1].trim(), transcript: text };
+
+      // 12. Add Quote ("عرض من [supplier] [item] بـ [price]")
+      if (/^(?:عرض|سعر\s*جديد|سجل\s*عرض)/i.test(text)) {
+        const nums = text.match(/(\d+(?:\.\d+)?)/g) || [];
+        const matchedSup = matchSupplierFuzzy(text);
+        const candidates = fuzzySearchList(expanded, getAllKnownItems(), 4);
+        return {
+          kind: 'add_quote',
+          supplier: matchedSup,
+          item: candidates[0] || '',
+          candidates,
+          price: nums[0] ? Number(nums[0]) : '',
+          pack: nums[1] ? Number(nums[1]) : '',
+          transcript: text
+        };
+      }
+
+      // 13. Add Order
+      if (/^(?:اوردر|أوردر|اطلب|اعمل\s*اوردر)/i.test(text)) {
+        const nums = text.match(/(\d+(?:\.\d+)?)/g) || [];
+        const matchedSup = matchSupplierFuzzy(text);
+        const candidates = fuzzySearchList(expanded, getAllKnownItems(), 4);
+        return {
+          kind: 'add_order',
+          supplier: matchedSup,
+          item: candidates[0] || text.replace(/^(?:اوردر|أوردر|اطلب|اعمل\s*اوردر)/i, '').trim(),
+          candidates,
+          qty: nums[0] ? Number(nums[0]) : 1,
+          price: nums[1] ? Number(nums[1]) : '',
+          withTask: /متابع[هة]?|تاسك|مهم[هة]?/.test(nt),
+          transcript: text
+        };
+      }
+
+      // Default: Add task
+      let priority = /مش\s*ضروري|غير\s*ضروري|اختياري/.test(nt) ? 'optional' : 'essential';
+      let deptId = state.departments[0]?.id || 'accounts';
+      state.departments.forEach((d) => { if (nt.includes(normalizeAr(d.name))) deptId = d.id; });
+      const matchedSup = matchSupplierFuzzy(text);
+      const timeVal = /ساعه|الساعه|\d+:\d+/.test(text) ? extractEgyptianTime(text) : '';
+      const cleanTitle = text.replace(/^(?:ضيف|أضف|سجل)\s*(?:مهمة|تاسك)?\s*(?:ضرورية|ضروري|مش\s*ضروري)?\s*/i, '').trim();
+      return { kind: 'add_task', title: cleanTitle || text, deptId, priority, supplier: matchedSup, time: timeVal, transcript: text };
+    }
+
+    function renderCandidateChips(candidates, targetInputId) {
+      if (!candidates || candidates.length <= 1) return '';
+      return `
+        <div class="space-y-1">
+          <div class="text-xs font-bold app-muted">تقصد أي واحد من دول؟ (اضغط للاختيار)</div>
+          <div class="flex flex-wrap gap-1.5">
+            ${candidates.map((c) => `<button type="button" data-pick-candidate="${escapeHtml(c)}" data-pick-target="${targetInputId}" class="px-3 py-1.5 rounded-xl text-xs font-bold app-elevated hover:border-cyan-400 border border-cyan-500/30">${escapeHtml(c)}</button>`).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function openVoicePreview(parsed) {
+      pendingVoiceAction = parsed;
+      document.getElementById('voiceTranscriptPreview').textContent = `سمعت: «${parsed.transcript}»`;
+      const body = document.getElementById('voiceModalBody');
+
+      const aiBannerHtml = parsed.aiReply
+        ? `<div class="app-elevated rounded-2xl p-3.5 border border-purple-500/40 space-y-1">
+             <div class="flex items-center gap-1.5 text-xs font-extrabold text-purple-400">
+               <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+               <span>رد الذكاء الاصطناعي</span>
+             </div>
+             <div class="text-sm font-bold leading-relaxed">${escapeHtml(parsed.aiReply)}</div>
+           </div>`
+        : '';
+
+      if (parsed.kind === 'answer_only') {
+        body.innerHTML = aiBannerHtml || `<div class="app-elevated rounded-2xl p-4 font-bold text-base">${escapeHtml(parsed.label || parsed.transcript)}</div>`;
+      } else if (parsed.kind === 'add_task') {
+        body.innerHTML = `
+          <div class="space-y-2.5">
+            <label class="block text-xs font-bold app-muted">اسم المهمة</label>
+            <input id="vmTitle" class="app-input w-full rounded-xl px-4 py-3 font-bold" value="${escapeHtml(parsed.title)}" />
+            <div class="grid grid-cols-2 gap-2.5">
+              <select id="vmDept" class="app-input rounded-xl px-3 py-2.5 font-bold">
+                ${state.departments.map((d) => `<option value="${d.id}" ${d.id === parsed.deptId ? 'selected' : ''}>${escapeHtml(d.name)}</option>`).join('')}
+              </select>
+              <select id="vmPrio" class="app-input rounded-xl px-3 py-2.5 font-bold">
+                <option value="essential" ${parsed.priority === 'essential' ? 'selected' : ''}>ضروري</option>
+                <option value="optional" ${parsed.priority === 'optional' ? 'selected' : ''}>مش ضروري</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <input id="vmSupplier" list="suppliersDatalist" placeholder="المورد (اختياري)" class="app-input rounded-xl px-3.5 py-2.5 font-semibold" value="${escapeHtml(parsed.supplier)}" />
+              <input id="vmTime" type="time" class="app-input rounded-xl px-3.5 py-2.5 font-semibold" value="${escapeHtml(parsed.time || '')}" />
+            </div>
+          </div>
+        `;
+      } else if (parsed.kind === 'add_quote') {
+        let evalBanner = '';
+        if (parsed.item && parsed.price) {
+          const pCount = Number(parsed.pack) || state.packSizes[parsed.item] || 1;
+          const inferredType = inferPriceType(parsed.item, parsed.price, pCount);
+          const estUnit = inferredType === 'unit' ? parsed.price : (inferredType === 'carton' ? parsed.price / pCount : (pCount > 1 ? parsed.price / pCount : parsed.price));
+          const ev = evaluatePriceRating(parsed.item, estUnit);
+          const typeNote = inferredType === 'unit' ? ' (سعر قطعة)' : inferredType === 'carton' ? ` (سعر كرتونة ÷ ${pCount} = ${estUnit.toFixed(2)} للقطعة)` : ' (هسألك قطعة ولا كرتونة عند الحفظ)';
+          evalBanner = `
+            <div class="app-elevated rounded-xl p-3 border" style="border-color:${ev.color}66;">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold app-muted">تقييم السعر آخر 30 يوم:</span>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold text-black" style="background:${ev.color};">${escapeHtml(ev.label)}</span>
+              </div>
+              <div class="text-xs app-muted mt-1">${escapeHtml(ev.desc)}${escapeHtml(typeNote)}</div>
+            </div>
+          `;
+        }
+        body.innerHTML = `
+          <div class="space-y-2.5">
+            <div class="text-sm font-bold text-cyan-400">${parsed.showEval ? 'تقييم وتسجيل عرض سعر جديد' : 'تسجيل عرض سعر جديد'}</div>
+            ${evalBanner}
+            <input id="vmQItem" list="itemsDatalist" placeholder="اسم الصنف" class="app-input w-full rounded-xl px-3.5 py-2.5 font-bold" value="${escapeHtml(parsed.item)}" />
+            ${renderCandidateChips(parsed.candidates, 'vmQItem')}
+            <input id="vmQSup" list="suppliersDatalist" placeholder="اسم المورد" class="app-input w-full rounded-xl px-3.5 py-2.5 font-bold" value="${escapeHtml(parsed.supplier)}" />
+            <div class="grid grid-cols-2 gap-2.5">
+              <input id="vmQPrice" type="number" step="0.01" placeholder="السعر" class="app-input rounded-xl px-3.5 py-2.5 font-extrabold" value="${escapeHtml(parsed.price)}" />
+              <input id="vmQPack" type="number" placeholder="العدد في الكرتونة" class="app-input rounded-xl px-3.5 py-2.5 font-bold" value="${escapeHtml(parsed.pack || state.packSizes[parsed.item] || '')}" />
+            </div>
+          </div>
+        `;
+      } else if (parsed.kind === 'add_order') {
+        body.innerHTML = `
+          <div class="space-y-2.5">
+            <div class="text-sm font-bold text-amber-400">إضافة أوردر شراء</div>
+            <input id="vmOSup" list="suppliersDatalist" placeholder="المورد" class="app-input w-full rounded-xl px-3.5 py-2.5 font-bold" value="${escapeHtml(parsed.supplier)}" />
+            <input id="vmOItem" list="itemsDatalist" placeholder="الصنف" class="app-input w-full rounded-xl px-3.5 py-2.5 font-bold" value="${escapeHtml(parsed.item)}" />
+            ${renderCandidateChips(parsed.candidates, 'vmOItem')}
+            <div class="grid grid-cols-2 gap-2.5">
+              <input id="vmOQty" type="number" placeholder="الكمية" class="app-input rounded-xl px-3.5 py-2.5 font-bold" value="${escapeHtml(parsed.qty)}" />
+              <input id="vmOPrice" type="number" step="0.01" placeholder="سعر الكرتونة" class="app-input rounded-xl px-3.5 py-2.5 font-bold" value="${escapeHtml(parsed.price)}" />
+            </div>
+          </div>
+        `;
+      } else if (parsed.kind === 'compare_item' || parsed.kind === 'eval_price') {
+        body.innerHTML = `
+          <div class="space-y-2.5">
+            <input id="vmCmpItem" list="itemsDatalist" placeholder="اسم الصنف" class="app-input w-full rounded-xl px-3.5 py-2.5 font-bold" value="${escapeHtml(parsed.item)}" />
+            ${renderCandidateChips(parsed.candidates, 'vmCmpItem')}
+            ${parsed.kind === 'eval_price' && parsed.price ? `<div class="app-elevated rounded-xl p-3 font-bold text-sm">السعر المطلوب تقييمه: <span class="text-cyan-400">${parsed.price} ج.م</span></div>` : ''}
+          </div>
+        `;
+      } else if (parsed.kind === 'update_task_status' || parsed.kind === 'delete_task') {
+        const match = findBestTaskMatch(parsed.query);
+        pendingVoiceAction.matchedTaskId = match ? match.id : null;
+        body.innerHTML = match
+          ? `<div class="app-elevated rounded-2xl p-4 font-bold text-base">${parsed.kind === 'delete_task' ? 'حذف المهمة:' : 'تحديث المهمة:'}<br><span class="text-cyan-400">«${escapeHtml(match.title)}»</span>${parsed.status ? `<br>الحالة الجديدة: <span style="color:${STATUS_META[parsed.status].color};">${STATUS_META[parsed.status].label}</span>` : ''}</div>`
+          : `<div class="app-elevated rounded-2xl p-4 font-bold text-amber-400">ملقيتش مهمة مطابقة لـ «${escapeHtml(parsed.query)}».</div>`;
+      } else if (parsed.kind === 'add_alias') {
+        body.innerHTML = `
+          <div class="space-y-2">
+            <div class="text-sm font-bold text-pink-400">إضافة اختصار صوتي جديد</div>
+            <input id="vmAliasFrom" class="app-input w-full rounded-xl px-3.5 py-2.5 font-bold" value="${escapeHtml(parsed.from)}" />
+            <input id="vmAliasTo" list="itemsDatalist" class="app-input w-full rounded-xl px-3.5 py-2.5 font-bold" value="${escapeHtml(parsed.to)}" />
+          </div>
+        `;
+      } else if (parsed.kind === 'add_adjustment') {
+        const lbl = parsed.adjType === 'bonus' ? 'مكافأة (+)' : parsed.adjType === 'advance' ? 'سلفة (-)' : 'خصم (-)';
+        body.innerHTML = `<div class="app-elevated rounded-2xl p-4 font-bold text-base">تسجيل <span class="text-cyan-400">${lbl}</span> بمبلغ <span class="text-emerald-400">${parsed.amount} ج.م</span></div>`;
+      } else if (parsed.kind === 'manual_punch') {
+        body.innerHTML = `<div class="app-elevated rounded-2xl p-4 font-bold text-base">تسجيل بصمة <span class="text-cyan-400">${parsed.type === 'in' ? 'دخول' : 'خروج'}</span> يوم ${parsed.date} الساعة <span class="text-emerald-400">${parsed.time}</span></div>`;
+      } else if (parsed.kind === 'add_dept' || parsed.kind === 'add_supplier') {
+        body.innerHTML = `<div class="app-elevated rounded-2xl p-4 font-bold text-base">${parsed.kind === 'add_dept' ? 'إضافة قسم جديد:' : 'إضافة مورد جديد:'} <span class="text-cyan-400">${escapeHtml(parsed.name)}</span></div>`;
+      } else if (parsed.kind === 'add_pack') {
+        body.innerHTML = `<div class="app-elevated rounded-2xl p-4 font-bold text-base">تسجيل مرجع عبوة: <span class="text-cyan-400">${escapeHtml(parsed.item)}</span> — ${parsed.pack} قطعة/كرتونة</div>`;
+      } else if (parsed.kind === 'set_window' || parsed.kind === 'set_short_window') {
+        body.innerHTML = `<div class="app-elevated rounded-2xl p-4 font-bold text-base">تغيير ${parsed.kind === 'set_short_window' ? 'المقارنة القصيرة' : 'مدة البحث'} إلى <span class="text-cyan-400">${parsed.days} يوم</span></div>`;
+      } else if (parsed.kind === 'set_salary') {
+        body.innerHTML = `<div class="app-elevated rounded-2xl p-4 font-bold text-base">تغيير المرتب الشهري إلى <span class="text-emerald-400">${parsed.salary} ج.م</span></div>`;
+      } else if (parsed.kind === 'set_reminder') {
+        body.innerHTML = `<div class="app-elevated rounded-2xl p-4 font-bold text-base">تغيير التنبيه إلى كل <span class="text-amber-400">${parsed.mins} دقيقة</span></div>`;
+      } else if (parsed.kind === 'wa_order' || parsed.kind === 'copy_order' || parsed.kind === 'order_status') {
+        body.innerHTML = `<div class="app-elevated rounded-2xl p-4 font-bold text-base">أوردر المورد: <span class="text-amber-400">${escapeHtml(parsed.supplier || 'غير محدد')}</span>${parsed.status ? ` → الحالة: ${parsed.status}` : ''}</div>`;
+      } else {
+        body.innerHTML = `<div class="app-elevated rounded-2xl p-4 font-bold text-lg text-center">${escapeHtml(parsed.label || parsed.transcript)}</div>`;
+      }
+
+      if (aiBannerHtml && parsed.kind !== 'answer_only') {
+        body.insertAdjacentHTML('afterbegin', aiBannerHtml);
+      }
+      if (window.lucide) window.lucide.createIcons({ nodes: [body] });
+      body.querySelectorAll('[data-pick-candidate]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = document.getElementById(btn.dataset.pickTarget);
+          if (target) {
+            target.value = btn.dataset.pickCandidate;
+            const packBox = document.getElementById('vmQPack');
+            if (packBox && state.packSizes[target.value]) packBox.value = state.packSizes[target.value];
+          }
+          showToast(`تم اختيار: ${btn.dataset.pickCandidate}`);
+        });
+      });
+
+      document.getElementById('voiceModal').classList.remove('hidden');
+      const spoken = buildVoiceSpokenReply(parsed);
+      if (spoken) speakArabic(spoken);
+    }
+
+    function executeVoiceConfirm() {
+      const a = pendingVoiceAction;
+      if (!a) return;
+      document.getElementById('voiceModal').classList.add('hidden');
+
+      if (a.kind === 'set_tts') {
+        state.ttsEnabled = a.enabled;
+        saveState();
+        updateTtsButtonUI();
+    updateAiStatusUI();
+
+    document.getElementById('toggleAiKeyVisBtn')?.addEventListener('click', () => {
+      const inp = document.getElementById('geminiApiKeyInput');
+      if (inp) inp.type = inp.type === 'password' ? 'text' : 'password';
+    });
+    document.getElementById('saveAiKeyBtn')?.addEventListener('click', () => {
+      state.geminiApiKey = (document.getElementById('geminiApiKeyInput')?.value || '').trim();
+      state.geminiModel = document.getElementById('geminiModelSelect')?.value || 'gemini-2.5-flash';
+      state.aiEnabled = document.getElementById('aiEnabledToggle')?.checked !== false;
+      saveState();
+      updateAiStatusUI();
+      showToast(isAiActive() ? 'تم تفعيل الذكاء الاصطناعي الشامل بنجاح' : 'تم حفظ الإعدادات');
+    });
+    document.getElementById('aiEnabledToggle')?.addEventListener('change', (e) => {
+      state.aiEnabled = e.target.checked;
+      saveState();
+      updateAiStatusUI();
+    });
+    document.getElementById('testAiKeyBtn')?.addEventListener('click', async () => {
+      const k = (document.getElementById('geminiApiKeyInput')?.value || '').trim();
+      if (!k) { showToast('حط مفتاح Gemini API الأول'); return; }
+      state.geminiApiKey = k;
+      state.geminiModel = document.getElementById('geminiModelSelect')?.value || 'gemini-2.5-flash';
+      saveState();
+      showToast('جاري اختبار الاتصال بـ Gemini...');
+      try {
+        const res = await callGeminiJSON([{ text: 'قل مرحباً باختصار في JSON باسم reply' }], 'أعد JSON فقط: {"reply":"مرحباً"}');
+        updateAiStatusUI();
+        showToast(`الاتصال شغال بنجاح: ${res.reply || 'تمام'}`);
+        speakArabic('الاتصال بالذكاء الاصطناعي شغال ومستعد أساعدك');
+      } catch (e) {
+        showToast(`فشل الاختبار (${e.message}) — راجع المفتاح`);
+      }
+    });
+
+    document.getElementById('scanQuoteImageBtn')?.addEventListener('click', () => {
+      unlockTTS();
+      document.getElementById('quoteImageInput')?.click();
+    });
+    document.getElementById('quoteImageInput')?.addEventListener('change', (e) => {
+      const f = e.target.files?.[0];
+      if (f) scanQuoteImageWithAI(f);
+      e.target.value = '';
+    });
+    document.getElementById('closeImageScanBtn')?.addEventListener('click', () => document.getElementById('imageScanModal').classList.add('hidden'));
+    document.getElementById('cancelImageScanBtn')?.addEventListener('click', () => document.getElementById('imageScanModal').classList.add('hidden'));
+    document.getElementById('commitImageScanBtn')?.addEventListener('click', () => {
+      const sup = (document.getElementById('imageScanSupplier')?.value || '').trim() || 'مورد غير محدد';
+      const chosen = pendingScannedRows.filter((r) => r.selected && r.item && r.price > 0);
+      if (!chosen.length) { showToast('اختار صنف واحد على الأقل'); return; }
+      chosen.forEach((r) => {
+        commitQuote({ date: todayKey(), item: r.item, supplier: sup, price: r.price, priceType: r.priceType, pack: r.pack, note: r.note || 'من صورة' });
+      });
+      document.getElementById('imageScanModal').classList.add('hidden');
+      showToast(`تم حفظ ${chosen.length} عرض سعر من الصورة`);
+      speakArabic(`تمام، حفظتلك ${chosen.length} عرض سعر من الصورة`);
+    });
+        if (a.enabled) speakArabic('تمام، شغلت الرد الصوتي', true);
+      } else if (a.kind === 'open_guide') document.getElementById('voiceGuideModal').classList.remove('hidden');
+      else if (a.kind === 'set_theme') applyTheme(a.theme);
+      else if (a.kind === 'lock_app') lockApp();
+      else if (a.kind === 'sync_sheet') syncSheets('private');
+      else if (a.kind === 'export_backup') document.getElementById('exportBackupBtn').click();
+      else if (a.kind === 'nav') switchTab(a.tab);
+      else if (a.kind === 'add_task') {
+        const title = document.getElementById('vmTitle').value.trim();
+        if (!title) return;
+        state.tasks.unshift({
+          id: `tk-${Date.now()}`, title,
+          deptId: document.getElementById('vmDept').value,
+          priority: document.getElementById('vmPrio').value,
+          supplier: document.getElementById('vmSupplier').value.trim(),
+          status: 'pending', date: todayKey(), time: document.getElementById('vmTime').value || '', note: '', createdAt: Date.now()
+        });
+        saveState(); switchTab('tasks'); renderTasks(); showToast('تمت إضافة المهمة بالصوت');
+      } else if (a.kind === 'add_quote') {
+        const item = document.getElementById('vmQItem').value.trim();
+        const supplier = document.getElementById('vmQSup').value.trim();
+        const price = Number(document.getElementById('vmQPrice').value);
+        const pack = Number(document.getElementById('vmQPack').value) || state.packSizes[item] || 1;
+        if (!item || !supplier || !price) { showToast('كمّل بيانات العرض الأول'); return; }
+        const inferred = inferPriceType(item, price, pack);
+        if (inferred) {
+          commitQuote({ date: todayKey(), item, supplier, price, priceType: inferred, pack });
+          switchTab('quotes');
+        } else {
+          pendingQuoteDraft = { date: todayKey(), item, supplier, price, pack };
+          document.getElementById('priceTypeModalText').textContent = `الصنف «${item}» بسعر ${price} ج.م — ده سعر قطعة واحدة ولا كرتونة (${pack} قطعة)؟`;
+          document.getElementById('priceTypeModal').classList.remove('hidden');
+        }
+      } else if (a.kind === 'add_order') {
+        const supplier = document.getElementById('vmOSup').value.trim();
+        const item = document.getElementById('vmOItem').value.trim();
+        const qty = Number(document.getElementById('vmOQty').value) || 1;
+        const price = Number(document.getElementById('vmOPrice').value) || 0;
+        if (!supplier || !item) return;
+        state.orders.unshift({ id: `o-${Date.now()}`, date: todayKey(), supplier, item, qty, price, delivery: '', status: 'مسودة' });
+        if (a.withTask) {
+          state.tasks.unshift({
+            id: `tk-${Date.now() + 1}`, title: `متابعة استلام أوردر: ${item}`,
+            deptId: 'procurement', supplier, priority: 'essential', status: 'waiting',
+            date: todayKey(), time: '', note: '', createdAt: Date.now()
+          });
+        }
+        saveState(); switchTab('orders'); renderOrders(); renderTasks(); showToast('تمت إضافة الأوردر');
+      } else if (a.kind === 'update_task_status' && a.matchedTaskId) {
+        const t = state.tasks.find((x) => x.id === a.matchedTaskId);
+        if (t) {
+          if (a.status) t.status = a.status;
+          if (a.priority) t.priority = a.priority;
+          saveState(); renderTasks(); showToast(`تم تحديث «${t.title}»`);
+        }
+      } else if (a.kind === 'delete_task' && a.matchedTaskId) {
+        state.tasks = state.tasks.filter((x) => x.id !== a.matchedTaskId);
+        saveState(); renderTasks(); showToast('تم حذف المهمة');
+      } else if (a.kind === 'clear_done_tasks') {
+        state.tasks = state.tasks.filter((x) => x.status !== 'done');
+        saveState(); renderTasks(); showToast('تم مسح المهام المكتملة');
+      } else if (a.kind === 'filter_tasks') {
+        selectedDeptFilter = a.deptId || 'all';
+        document.getElementById('taskFilterPriority').value = a.essentialOnly ? 'essential' : 'all';
+        switchTab('tasks'); renderTasks();
+      } else if (a.kind === 'set_window') {
+        state.searchWindowDays = Math.max(1, Math.min(365, a.days));
+        saveState(); switchTab('quotes'); renderQuotes(); renderCompareResult(); showToast(`مدة البحث: ${state.searchWindowDays} يوم`);
+      } else if (a.kind === 'set_short_window') {
+        state.shortWindowDays = Math.max(1, Math.min(60, a.days));
+        saveState(); switchTab('quotes'); renderQuotes(); renderCompareResult(); showToast(`المقارنة القصيرة: ${state.shortWindowDays} يوم`);
+      } else if (a.kind === 'set_salary') {
+        state.salary = a.salary; saveState(); renderAttendance(); showToast(`تم تغيير المرتب إلى ${a.salary} ج.م`);
+      } else if (a.kind === 'set_reminder') {
+        state.reminderMins = Math.max(5, a.mins); saveState(); showToast(`التنبيه كل ${state.reminderMins} دقيقة`);
+      } else if (a.kind === 'compare_item' || a.kind === 'eval_price') {
+        const picked = document.getElementById('vmCmpItem')?.value.trim() || a.item;
+        switchTab('quotes');
+        document.getElementById('compareItemInput').value = picked;
+        renderCompareResult();
+        if (a.kind === 'eval_price' && a.price && picked) {
+          const pack = state.packSizes[picked] || 1;
+          const inferred = inferPriceType(picked, a.price, pack) || 'carton';
+          const uPrice = inferred === 'unit' ? a.price : a.price / pack;
+          const rating = evaluatePriceRating(picked, uPrice);
+          showToast(`تقييم ${a.price}: ${rating.label} (${rating.desc})`);
+        }
+      } else if (a.kind === 'delete_last_quote') {
+        state.quotes.shift(); saveState(); renderQuotes(); renderCompareResult(); showToast('تم حذف آخر عرض سعر');
+      } else if (a.kind === 'add_alias') {
+        const f = document.getElementById('vmAliasFrom').value.trim();
+        const t = document.getElementById('vmAliasTo').value.trim();
+        if (f && t) {
+          state.aliases = state.aliases || {};
+          state.aliases[f] = t;
+          saveState(); renderAliases(); showToast(`تم ربط «${f}» بـ «${t}»`);
+        }
+      } else if (a.kind === 'add_dept') {
+        state.departments.push({ id: `d-${Date.now()}`, name: a.name, color: '#22d3ee', icon: 'folder' });
+        saveState(); syncDatalists(); renderTasks(); renderCharts(); showToast(`تمت إضافة قسم ${a.name}`);
+      } else if (a.kind === 'add_supplier') {
+        if (!state.suppliers.includes(a.name)) state.suppliers.push(a.name);
+        saveState(); syncDatalists(); showToast(`تمت إضافة المورد ${a.name}`);
+      } else if (a.kind === 'add_pack') {
+        state.packSizes[a.item] = a.pack;
+        saveState(); syncDatalists(); showToast(`تم تسجيل ${a.item}: ${a.pack} قطعة`);
+      } else if (a.kind === 'add_adjustment') {
+        state.adjustments.unshift({ id: `adj-${Date.now()}`, type: a.adjType, amount: a.amount, date: todayKey(), note: a.note });
+        saveState(); switchTab('attendance'); renderAttendance(); showToast('تم تسجيل الحركة');
+      } else if (a.kind === 'punch_in') {
+        doPunch('in'); switchTab('attendance');
+      } else if (a.kind === 'punch_out') {
+        doPunch('out'); switchTab('attendance');
+      } else if (a.kind === 'manual_punch') {
+        let rec = state.attendance.find((r) => r.date === a.date);
+        if (!rec) { rec = { date: a.date, inTime: '', outTime: '', note: '' }; state.attendance.push(rec); }
+        if (a.type === 'in') rec.inTime = a.time; else rec.outTime = a.time;
+        saveState(); switchTab('attendance'); renderAttendance(); showToast(`تم تسجيل ${a.type === 'in' ? 'دخول' : 'خروج'} ${a.time}`);
+      } else if (a.kind === 'salary_info') {
+        switchTab('attendance'); renderAttendance();
+      } else if (a.kind === 'orders_total') {
+        switchTab('orders'); renderOrders();
+      } else if (a.kind === 'copy_order' && a.supplier) {
+        copyTextFallback(buildSupplierOrderText(a.supplier));
+      } else if (a.kind === 'wa_order' && a.supplier) {
+        window.open(`https://wa.me/?text=${encodeURIComponent(buildSupplierOrderText(a.supplier))}`, '_blank');
+      } else if (a.kind === 'order_status' && a.supplier) {
+        state.orders.forEach((o) => { if (o.date === todayKey() && o.supplier === a.supplier) o.status = a.status; });
+        saveState(); switchTab('orders'); renderOrders(); showToast(`تم تحديث حالة أوردر ${a.supplier}`);
+      }
+      pendingVoiceAction = null;
+    }
+
+    let lastSpokenReply = '';
+    let ttsUnlocked = false;
+
+    function getBestArabicVoice() {
+      if (!('speechSynthesis' in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      return voices.find((v) => /^ar[-_]EG/i.test(v.lang))
+        || voices.find((v) => /^ar[-_]SA/i.test(v.lang))
+        || voices.find((v) => /^ar/i.test(v.lang))
+        || null;
+    }
+
+    function unlockTTS() {
+      if (ttsUnlocked || !('speechSynthesis' in window)) return;
+      try {
+        const u = new SpeechSynthesisUtterance('');
+        u.volume = 0;
+        window.speechSynthesis.speak(u);
+        ttsUnlocked = true;
+      } catch (e) {}
+    }
+
+    function stopSpeaking() {
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+    }
+
+    function speakArabic(text, force = false) {
+      if (!text) return;
+      lastSpokenReply = String(text);
+      if (!force && state.ttsEnabled === false) return;
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(String(text));
+        utter.lang = 'ar-EG';
+        const v = getBestArabicVoice();
+        if (v) utter.voice = v;
+        utter.rate = 1.02;
+        utter.pitch = 1.0;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
+
+    function updateTtsButtonUI() {
+      const btn = document.getElementById('ttsToggleBtn');
+      if (!btn) return;
+      const on = state.ttsEnabled !== false;
+      btn.title = on ? 'الرد الصوتي شغال (إيربودز / سماعة)' : 'الرد الصوتي مكتوم';
+      btn.innerHTML = `<i data-lucide="${on ? 'volume-2' : 'volume-x'}" class="w-4 h-4 ${on ? 'text-emerald-400' : 'text-rose-400'}"></i>`;
+      if (window.lucide) window.lucide.createIcons({ nodes: [btn] });
+    }
+
+    function buildVoiceSpokenReply(parsed) {
+      if (!parsed) return '';
+      if (parsed.aiReply) return parsed.aiReply;
+      if (parsed.kind === 'add_quote') {
+        const supTxt = parsed.supplier ? `من ${parsed.supplier}` : '';
+        const itemTxt = parsed.item || 'الصنف';
+        const priceTxt = parsed.price ? `بسعر ${parsed.price} جنيه` : '';
+        if (parsed.item && parsed.price) {
+          const pCount = Number(parsed.pack) || state.packSizes[parsed.item] || 1;
+          const inferredType = inferPriceType(parsed.item, parsed.price, pCount);
+          const estUnit = inferredType === 'unit' ? parsed.price : (inferredType === 'carton' ? parsed.price / pCount : (pCount > 1 ? parsed.price / pCount : parsed.price));
+          const ev = evaluatePriceRating(parsed.item, estUnit);
+          const typeSpoken = inferredType ? '' : '، ومش متأكد ده سعر قطعة ولا كرتونة';
+          return `عرض ${supTxt} لصنف ${itemTxt} ${priceTxt}. التقييم: ${ev.label}، ${ev.desc}${typeSpoken}. أحفظهولك ولا لأ؟`;
+        }
+        return `تسجيل عرض سعر ${supTxt} ${itemTxt} ${priceTxt}. راجع البيانات واحفظ.`;
+      }
+      if (parsed.kind === 'eval_price') {
+        if (parsed.item && parsed.price) {
+          const pCount = state.packSizes[parsed.item] || 1;
+          const inferredType = inferPriceType(parsed.item, parsed.price, pCount);
+          const estUnit = inferredType === 'unit' ? parsed.price : (pCount > 1 ? parsed.price / pCount : parsed.price);
+          const ev = evaluatePriceRating(parsed.item, estUnit);
+          return `سعر ${parsed.price} لصنف ${parsed.item} تقييمه ${ev.label}. ${ev.desc}.`;
+        }
+        return `هقيم لك سعر ${parsed.item || 'الصنف'}. اضغط احفظ لعرض المقارنة.`;
+      }
+      if (parsed.kind === 'compare_item') {
+        if (parsed.item) {
+          const hist = getItemHistory(parsed.item, state.searchWindowDays || 25);
+          if (hist.length > 0) {
+            const best = [...hist].sort((a, b) => a.unitPrice - b.unitPrice)[0];
+            return `أقل سعر لـ ${parsed.item} خلال آخر ${state.searchWindowDays || 25} يوم هو ${best.unitPrice} للقطعة و ${best.cartonPrice} للكرتونة عند ${best.supplier}.`;
+          }
+        }
+        return `ملقيتش أسعار متسجلة لـ ${parsed.item || 'الصنف ده'} حالياً.`;
+      }
+      if (parsed.kind === 'orders_total') {
+        const todayOrders = state.orders.filter((o) => o.date === todayKey());
+        const total = todayOrders.reduce((acc, o) => acc + (Number(o.qty) || 0) * (Number(o.price) || 0), 0);
+        return `إجمالي أوردرات اليوم ${total.toFixed(0)} جنيه في ${todayOrders.length} صنف.`;
+      }
+      if (parsed.kind === 'salary_info') {
+        const calc = typeof calcAttendanceCycle === 'function' ? calcAttendanceCycle() : null;
+        if (calc && Number.isFinite(calc.netSalary)) {
+          return `صافي مرتبك الحالي ${Math.round(calc.netSalary)} جنيه. راجع التفاصيل على الشاشة.`;
+        }
+        return `فتحتلك حساب المرتب والتأخير والإضافي.`;
+      }
+      if (parsed.kind === 'punch_in') return 'هسجلك بصمة دخول دلوقتي. تمام؟';
+      if (parsed.kind === 'punch_out') return 'هسجلك بصمة خروج دلوقتي. تمام؟';
+      if (parsed.kind === 'manual_punch') return `هسجل بصمة ${parsed.type === 'in' ? 'دخول' : 'خروج'} الساعة ${parsed.time}. أحفظها؟`;
+      if (parsed.kind === 'add_task') return `هضيف مهمة: ${parsed.title}. أحفظها؟`;
+      if (parsed.kind === 'add_order') return `هضيف أوردر لـ ${parsed.supplier || 'المورد'}، صنف ${parsed.item}. أحفظه؟`;
+      if (parsed.kind === 'add_adjustment') return `هسجل ${parsed.adjType === 'bonus' ? 'مكافأة' : parsed.adjType === 'advance' ? 'سلفة' : 'خصم'} بمبلغ ${parsed.amount} جنيه. تمام؟`;
+      if (parsed.kind === 'set_tts') return parsed.enabled ? 'شغلتلك الرد الصوتي.' : 'كتمت الصوت.';
+      return parsed.label || '';
+    }
+
+    function setupAirPodsMediaSession() {
+      if (!('mediaSession' in navigator)) return;
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: 'مساعدي الشخصي - صوت',
+          artist: 'اضغط على الإيربودز للتحدث'
+        });
+        navigator.mediaSession.setActionHandler('play', () => startGlobalVoice());
+        navigator.mediaSession.setActionHandler('pause', () => {
+          if (isListening && recognition) { try { recognition.stop(); } catch (e) {} }
+          stopSpeaking();
+        });
+      } catch (e) {}
+    }
+
+    // ================= GEMINI AI COMPREHENSIVE ENGINE =================
+    function isAiActive() {
+      return Boolean(state.geminiApiKey && String(state.geminiApiKey).trim().length > 10 && state.aiEnabled !== false);
+    }
+
+    function updateAiStatusUI() {
+      const pill = document.getElementById('aiStatusPill');
+      const keyIn = document.getElementById('geminiApiKeyInput');
+      const modSel = document.getElementById('geminiModelSelect');
+      const enChk = document.getElementById('aiEnabledToggle');
+      if (keyIn && !keyIn.matches(':focus')) keyIn.value = state.geminiApiKey || '';
+      if (modSel) modSel.value = state.geminiModel || 'gemini-2.5-flash';
+      if (enChk) enChk.checked = state.aiEnabled !== false;
+      if (!pill) return;
+      if (isAiActive()) {
+        pill.textContent = 'مفعّل · Gemini شغال في الصوت والصور';
+        pill.className = 'px-2.5 py-1 rounded-full text-xs font-extrabold app-elevated text-emerald-400';
+      } else if (state.geminiApiKey) {
+        pill.textContent = 'مفتاح محفوظ (متوقف مؤقتاً)';
+        pill.className = 'px-2.5 py-1 rounded-full text-xs font-extrabold app-elevated text-amber-400';
+      } else {
+        pill.textContent = 'غير مفعّل (شغال بالوضع المحلي)';
+        pill.className = 'px-2.5 py-1 rounded-full text-xs font-extrabold app-elevated text-amber-400';
+      }
+    }
+
+    function buildAppContextForAI() {
+      const items = getAllKnownItems().slice(0, 120);
+      const priceSummary = items.map((item) => {
+        const hist = getItemHistory(item, 30);
+        if (!hist.length) return { item, pack: state.packSizes[item] || null, quotes30d: 0 };
+        const units = hist.map((q) => q.unitPrice).filter((n) => n > 0);
+        const minU = Math.min(...units);
+        const avgU = units.reduce((a, b) => a + b, 0) / units.length;
+        const best = hist.find((q) => q.unitPrice === minU);
+        return {
+          item,
+          pack: state.packSizes[item] || best?.pack || 1,
+          minUnit: Number(minU.toFixed(2)),
+          avgUnit: Number(avgU.toFixed(2)),
+          bestSupplier: best?.supplier || ''
+        };
+      });
+      const todayOrders = state.orders.filter((o) => o.date === todayKey());
+      const ordersTotal = todayOrders.reduce((acc, o) => acc + (Number(o.qty) || 0) * (Number(o.price) || 0), 0);
+      const pendingTasks = state.tasks.filter((t) => t.status !== 'done' && t.status !== 'cancelled').slice(0, 20).map((t) => ({ id: t.id, title: t.title, priority: t.priority, status: t.status, supplier: t.supplier }));
+      return {
+        today: todayKey(),
+        searchWindowDays: state.searchWindowDays || 25,
+        departments: state.departments.map((d) => ({ id: d.id, name: d.name })),
+        suppliers: state.suppliers,
+        aliases: state.aliases || {},
+        itemsPriceSummary30d: priceSummary,
+        pendingTasks,
+        todayOrdersCount: todayOrders.length,
+        todayOrdersTotalEGP: Number(ordersTotal.toFixed(2)),
+        baseSalary: state.salary || 12400
+      };
+    }
+
+    async function callGeminiJSON(parts, systemInstruction) {
+      const apiKey = String(state.geminiApiKey || '').trim();
+      if (!apiKey) throw new Error('no_api_key');
+      const model = state.geminiModel || 'gemini-2.5-flash';
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemInstruction }] },
+          contents: [{ role: 'user', parts }],
+          generationConfig: {
+            temperature: 0.2,
+            responseMimeType: 'application/json'
+          }
+        })
+      });
+      if (!res.ok) throw new Error(`HTTP_${res.status}`);
+      const data = await res.json();
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```\s*$/, '').trim();
+      return JSON.parse(cleaned);
+    }
+
+    async function runAIVoiceCommand(transcript) {
+      const ctx = buildAppContextForAI();
+      const systemPrompt = `أنت مساعد ذكي شخصي لمحاسب ومدير مشتريات ومدير مخزن في مصر. تتكلم بالعامية المصرية الودودة والمختصرة.
+القواعد الصارمة:
+1) لا تخلط أبداً بين أرقام/مقاسات المنتجات المختلفة (مثلاً 14 ≠ 26، 16 ≠ 24). إذا لم يكن الصنف بنفس الرقم مسجلاً، احتفظ باسمه كما قاله المستخدم (بعد تطبيق القاموس aliases) وقيّمه بأنه "جديد".
+2) لا تخترع أسعاراً غير موجودة في itemsPriceSummary30d.
+3) افصل رقم السعر (الذي بعد "بـ / ب / بسعر") عن أرقام اسم الصنف (مثل ال14، ال16، 48ق).
+4) أعد JSON فقط بالهيكل التالي:
+{
+  "kind": "add_task|add_quote|eval_price|compare_item|add_order|update_task_status|delete_task|punch_in|punch_out|manual_punch|add_adjustment|add_alias|orders_total|salary_info|set_window|set_short_window|set_salary|set_reminder|nav|set_theme|set_tts|answer_only",
+  "title": "",
+  "deptId": "",
+  "priority": "essential|optional",
+  "supplier": "",
+  "item": "",
+  "price": null,
+  "pack": null,
+  "qty": 1,
+  "showEval": true,
+  "adjType": "bonus|advance|deduction",
+  "amount": null,
+  "type": "in|out",
+  "time": "HH:MM",
+  "date": "YYYY-MM-DD",
+  "status": "pending|in_progress|waiting|postponed|done|cancelled",
+  "query": "",
+  "from": "",
+  "to": "",
+  "days": null,
+  "salary": null,
+  "mins": null,
+  "tab": "tasks|quotes|orders|attendance|reports",
+  "theme": "amoled|dark|light",
+  "enabled": true,
+  "aiReply": "رد مصري طبيعي ومختصر ومفيد يُقرأ بصوت مسموع للمستخدم (وبالنسبة للعروض اذكر التقييم: حلو جداً / وسط / غالي / جديد، وأقل سعر ومتوسط 30 يوم إن وجد، واسأل: أحفظهولك ولا لأ؟)"
+}`;
+      const prompt = `بيانات التطبيق الحالية:\n${JSON.stringify(ctx)}\n\nكلام المستخدم:\n"${transcript}"`;
+      const parsed = await callGeminiJSON([{ text: prompt }], systemPrompt);
+      parsed.transcript = transcript;
+      if (!parsed.kind) parsed.kind = 'answer_only';
+      if (parsed.kind === 'add_quote' && !parsed.item) {
+        parsed.item = transcript;
+      }
+      return parsed;
+    }
+
+    let pendingScannedRows = [];
+
+    function fileToResizedBase64(file, maxDim = 1280) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+            const w = Math.round(img.width * scale);
+            const h = Math.round(img.height * scale);
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+            resolve({ dataUrl, base64: dataUrl.split(',')[1], mimeType: 'image/jpeg' });
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderImageScanRows() {
+      const wrap = document.getElementById('imageScanResults');
+      const commitBtn = document.getElementById('commitImageScanBtn');
+      if (!wrap) return;
+      if (!pendingScannedRows.length) {
+        wrap.innerHTML = `<div class="app-elevated rounded-2xl p-5 text-center text-sm font-bold app-muted">ملقيتش أصناف واضحة بأسعار في الصورة — جرب صورة أوضح.</div>`;
+        commitBtn.classList.add('hidden');
+        return;
+      }
+      wrap.innerHTML = pendingScannedRows.map((row, idx) => {
+        const pCount = Number(row.pack) || state.packSizes[row.item] || 1;
+        const unitP = row.priceType === 'unit' ? Number(row.price) : Number(row.price) / (pCount || 1);
+        const ev = evaluatePriceRating(row.item, unitP);
+        return `
+          <div class="app-elevated rounded-2xl p-3 space-y-2 border" style="border-color:${row.selected ? ev.color + '66' : 'transparent'}; opacity:${row.selected ? 1 : 0.55};">
+            <div class="flex items-center justify-between gap-2">
+              <label class="flex items-center gap-2 text-xs font-extrabold cursor-pointer">
+                <input type="checkbox" data-scan-toggle="${idx}" ${row.selected ? 'checked' : ''} class="w-4 h-4 accent-emerald-500" />
+                <span>حفظ</span>
+              </label>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold text-black" style="background:${ev.color};">${escapeHtml(ev.label)}</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+              <input data-scan-item="${idx}" list="itemsDatalist" value="${escapeHtml(row.item)}" placeholder="اسم الصنف" class="app-input sm:col-span-5 rounded-xl px-3 py-2 text-sm font-bold" />
+              <input data-scan-price="${idx}" type="number" step="0.01" value="${escapeHtml(row.price)}" placeholder="السعر" class="app-input sm:col-span-2 rounded-xl px-3 py-2 text-sm font-extrabold" />
+              <select data-scan-type="${idx}" class="app-input sm:col-span-3 rounded-xl px-2 py-2 text-xs font-bold">
+                <option value="carton" ${row.priceType === 'carton' ? 'selected' : ''}>سعر كرتونة</option>
+                <option value="unit" ${row.priceType === 'unit' ? 'selected' : ''}>سعر قطعة</option>
+              </select>
+              <input data-scan-pack="${idx}" type="number" value="${escapeHtml(pCount)}" placeholder="العدد" class="app-input sm:col-span-2 rounded-xl px-3 py-2 text-sm font-bold" />
+            </div>
+            <div class="text-xs app-muted flex flex-wrap justify-between gap-1">
+              <span>${escapeHtml(ev.desc)}</span>
+              ${row.rawText ? `<span>المكتوب: «${escapeHtml(row.rawText)}»</span>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+      const selCount = pendingScannedRows.filter((r) => r.selected).length;
+      commitBtn.textContent = `احفظ الأصناف المحددة (${selCount})`;
+      commitBtn.classList.remove('hidden');
+
+      wrap.querySelectorAll('[data-scan-toggle]').forEach((el) => {
+        el.addEventListener('change', () => {
+          pendingScannedRows[Number(el.dataset.scanToggle)].selected = el.checked;
+          renderImageScanRows();
+        });
+      });
+      wrap.querySelectorAll('[data-scan-item]').forEach((el) => {
+        el.addEventListener('change', () => {
+          const i = Number(el.dataset.scanItem);
+          pendingScannedRows[i].item = el.value.trim();
+          if (state.packSizes[pendingScannedRows[i].item]) pendingScannedRows[i].pack = state.packSizes[pendingScannedRows[i].item];
+          renderImageScanRows();
+        });
+      });
+      wrap.querySelectorAll('[data-scan-price]').forEach((el) => {
+        el.addEventListener('change', () => {
+          pendingScannedRows[Number(el.dataset.scanPrice)].price = Number(el.value) || 0;
+          renderImageScanRows();
+        });
+      });
+      wrap.querySelectorAll('[data-scan-type]').forEach((el) => {
+        el.addEventListener('change', () => {
+          pendingScannedRows[Number(el.dataset.scanType)].priceType = el.value;
+          renderImageScanRows();
+        });
+      });
+      wrap.querySelectorAll('[data-scan-pack]').forEach((el) => {
+        el.addEventListener('change', () => {
+          pendingScannedRows[Number(el.dataset.scanPack)].pack = Number(el.value) || 1;
+          renderImageScanRows();
+        });
+      });
+    }
+
+    async function scanQuoteImageWithAI(file) {
+      if (!file) return;
+      if (!state.geminiApiKey) {
+        showToast('حط مفتاح Gemini API الأول في تبويب التقارير والإعدادات');
+        switchTab('reports');
+        document.getElementById('geminiApiKeyInput')?.focus();
+        return;
+      }
+      const modal = document.getElementById('imageScanModal');
+      const status = document.getElementById('imageScanStatus');
+      const loading = document.getElementById('imageScanLoading');
+      const results = document.getElementById('imageScanResults');
+      const previewWrap = document.getElementById('imageScanPreviewWrap');
+      const commitBtn = document.getElementById('commitImageScanBtn');
+
+      modal.classList.remove('hidden');
+      loading.classList.remove('hidden');
+      results.innerHTML = '';
+      commitBtn.classList.add('hidden');
+      status.textContent = 'جاري تحليل الصورة بالذكاء الاصطناعي...';
+
+      try {
+        const imgData = await fileToResizedBase64(file);
+        document.getElementById('imageScanThumb').src = imgData.dataUrl;
+        previewWrap.classList.remove('hidden');
+
+        const ctx = buildAppContextForAI();
+        const sysPrompt = `أنت خبير قراءة فواتير وكشوف أسعار عربية (مطبوعة أو بخط اليد أو سكرين شوت واتساب) لمحاسب ومدير مشتريات ورقيات في مصر.
+استخرج كل صنف وسعره بدقة صارمة:
+- لا تخلط بين مقاسات المنتجات المختلفة (14 ≠ 26).
+- استخدم قاموس aliases لمطابقة الاختصارات بالاسم الكامل.
+- أعد JSON فقط بالهيكل:
+{
+  "supplier": "اسم المورد إن ظهر أو فارغ",
+  "items": [
+    {
+      "rawText": "ما كُتب في الصورة",
+      "item": "أفضل اسم صنف مطابق أو المكتوب بعد الاختصارات",
+      "price": 0,
+      "priceType": "carton|unit",
+      "pack": 1,
+      "note": ""
+    }
+  ],
+  "spokenSummary": "ملخص مصري مختصر للمستخدم عن عدد الأصناف اللي لقيتها وتقييم الأسعار"
+}`;
+        const out = await callGeminiJSON([
+          { text: `الأصناف والاختصارات والموردين المعروفين:\n${JSON.stringify({ suppliers: ctx.suppliers, aliases: ctx.aliases, itemsPriceSummary30d: ctx.itemsPriceSummary30d })}\nاستخرج كل الأصناف والأسعار من الصورة.` },
+          { inlineData: { mimeType: imgData.mimeType, data: imgData.base64 } }
+        ], sysPrompt);
+
+        document.getElementById('imageScanSupplier').value = out.supplier || '';
+        pendingScannedRows = (out.items || []).filter((it) => Number(it.price) > 0).map((it) => {
+          const item = (it.item || it.rawText || '').trim();
+          const pack = Number(it.pack) || state.packSizes[item] || 1;
+          const inferred = inferPriceType(item, Number(it.price), pack);
+          return {
+            selected: true,
+            rawText: it.rawText || '',
+            item,
+            price: Number(it.price),
+            priceType: inferred || (it.priceType === 'unit' ? 'unit' : 'carton'),
+            pack,
+            note: it.note || ''
+          };
+        });
+        loading.classList.add('hidden');
+        status.textContent = `تمت قراءة ${pendingScannedRows.length} صنف — راجع وعدّل قبل الحفظ`;
+        renderImageScanRows();
+        if (out.spokenSummary) speakArabic(out.spokenSummary);
+      } catch (err) {
+        loading.classList.add('hidden');
+        status.textContent = 'تعذر تحليل الصورة';
+        results.innerHTML = `<div class="app-elevated rounded-2xl p-4 text-sm font-bold text-rose-400">حصل خطأ في الاتصال بـ Gemini API (${escapeHtml(err.message)}). اتأكد من صحة المفتاح والإنترنت.</div>`;
+      }
+    }
+
+    function startGlobalVoice() {
+      if (!SpeechCtor) {
+        showToast('التسجيل الصوتي غير مدعوم في المتصفح ده — افتح التطبيق في Chrome أو Edge');
+        return;
+      }
+      unlockTTS();
+      stopSpeaking();
+      setupAirPodsMediaSession();
+      if (isListening && recognition) {
+        try { recognition.stop(); } catch (e) {}
+        return;
+      }
+      recognition = new SpeechCtor();
+      recognition.lang = 'ar-EG';
+      recognition.interimResults = true;
+      recognition.continuous = false;
+      isListening = true;
+      document.getElementById('globalMicBtn').classList.add('listening');
+      document.getElementById('listeningBar').classList.remove('hidden');
+      document.getElementById('listeningText').textContent = 'باسمعك... قول أمرك (مهمة / عرض سعر / أوردر / بصمة)';
+
+      let finalTxt = '';
+      recognition.onresult = (e) => {
+        let interim = '';
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          if (e.results[i].isFinal) finalTxt += e.results[i][0].transcript;
+          else interim += e.results[i][0].transcript;
+        }
+        document.getElementById('listeningText').textContent = finalTxt || interim || 'باسمعك...';
+      };
+      recognition.onend = () => {
+        isListening = false;
+        document.getElementById('globalMicBtn').classList.remove('listening');
+        document.getElementById('listeningBar').classList.add('hidden');
+        const spokenText = finalTxt.trim();
+        if (!spokenText) return;
+        if (isAiActive()) {
+          document.getElementById('listeningBar').classList.remove('hidden');
+          document.getElementById('listeningText').textContent = 'الذكاء الاصطناعي بيفكر ويراجع أسعارك...';
+          runAIVoiceCommand(spokenText)
+            .then((aiParsed) => {
+              document.getElementById('listeningBar').classList.add('hidden');
+              openVoicePreview(aiParsed);
+            })
+            .catch(() => {
+              document.getElementById('listeningBar').classList.add('hidden');
+              showToast('الذكاء غير متاح مؤقتاً — تم التحويل للوضع المحلي');
+              openVoicePreview(parseVoiceCommand(spokenText));
+            });
+        } else {
+          openVoicePreview(parseVoiceCommand(spokenText));
+        }
+      };
+      recognition.onerror = () => {
+        isListening = false;
+        document.getElementById('globalMicBtn').classList.remove('listening');
+        document.getElementById('listeningBar').classList.add('hidden');
+        showToast('تعذّر سماع الميكروفون — اسمح بالإذن أو اكتب مباشرة');
+      };
+      try { recognition.start(); } catch (e) {}
+    }
+
+    function doPunch(type) {
+      const dKey = todayKey();
+      const now = new Date();
+      const tStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      let rec = state.attendance.find((r) => r.date === dKey);
+      if (!rec) {
+        rec = { date: dKey, inTime: '', outTime: '', note: '' };
+        state.attendance.push(rec);
+      }
+      if (type === 'in') rec.inTime = tStr;
+      else rec.outTime = tStr;
+      saveState();
+      renderAttendance();
+      showToast(type === 'in' ? `تم تسجيل بصمة الدخول: ${tStr}` : `تم تسجيل بصمة الخروج: ${tStr}`);
+    }
+
+    // Apps Script templates
+    const PRIVATE_APPS_SCRIPT = `// Google Apps Script للشيت الخاص (المهام + البصمة + الإعدادات)
+function doGet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  return ContentService.createTextOutput(JSON.stringify({
+    tasks: readSheet_(ss, 'المهام'),
+    attendance: readSheet_(ss, 'البصمة'),
+    adjustments: readSheet_(ss, 'السلف_والمكافآت')
+  })).setMimeType(ContentService.MimeType.JSON);
+}
+function doPost(e) {
+  var data = JSON.parse(e.postData.contents);
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (data.tasks) writeSheet_(ss, 'المهام', data.tasks);
+  if (data.attendance) writeSheet_(ss, 'البصمة', data.attendance);
+  if (data.adjustments) writeSheet_(ss, 'السلف_والمكافآت', data.adjustments);
+  return ContentService.createTextOutput(JSON.stringify({ok: true})).setMimeType(ContentService.MimeType.JSON);
+}
+function readSheet_(ss, name) {
+  var sh = ss.getSheetByName(name); if (!sh) return [];
+  var vals = sh.getDataRange().getValues(); if (vals.length < 2) return [];
+  var headers = vals[0];
+  return vals.slice(1).map(function(r){ var o={}; headers.forEach(function(h,i){o[h]=r[i];}); return o; });
+}
+function writeSheet_(ss, name, arr) {
+  var sh = ss.getSheetByName(name) || ss.insertSheet(name);
+  sh.clear(); if (!arr.length) return;
+  var headers = Object.keys(arr[0]);
+  sh.appendRow(headers);
+  arr.forEach(function(o){ sh.appendRow(headers.map(function(h){ return o[h] ?? ''; })); });
+}`;
+
+    const WORK_APPS_SCRIPT = `// Google Apps Script لشيت 2026عروض اسعار ورقيات
+function doGet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var cfg = ss.getSheetByName('اعدادات');
+  var searchDays = cfg ? cfg.getRange('J1').getValue() : 25;
+  return ContentService.createTextOutput(JSON.stringify({
+    searchWindowDays: Number(searchDays) || 25,
+    status: 'connected'
+  })).setMimeType(ContentService.MimeType.JSON);
+}
+function doPost(e) {
+  var data = JSON.parse(e.postData.contents);
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (data.type === 'quote') {
+    var sh = ss.getSheetByName('عروض');
+    sh.appendRow([data.date, data.item, data.supplier, data.unitPrice, data.cartonPrice, data.pack, data.note || '']);
+  }
+  return ContentService.createTextOutput(JSON.stringify({ok: true})).setMimeType(ContentService.MimeType.JSON);
+}`;
+
+    function renderAll() {
+      document.getElementById('topDate').textContent = new Intl.DateTimeFormat('ar-EG', {
+        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+      }).format(new Date());
+      document.getElementById('quoteDateInput').value = todayKey();
+      document.getElementById('attDateInput').value = todayKey();
+      document.getElementById('adjDateInput').value = todayKey();
+      syncDatalists();
+      renderTasks();
+      renderQuotes();
+      renderOrders();
+      renderAttendance();
+      if (activeTab === 'reports') renderCharts();
+      switchTab(activeTab);
+    }
+
+    // ---- EVENTS ----
+    document.querySelectorAll('[data-pin]').forEach((b) => b.addEventListener('click', () => handlePinDigit(b.dataset.pin)));
+    document.getElementById('pinClearBtn').addEventListener('click', () => { pinBuffer = ''; renderPinDots(); });
+    document.getElementById('pinBackBtn').addEventListener('click', () => { pinBuffer = pinBuffer.slice(0, -1); renderPinDots(); });
+    document.addEventListener('keydown', (e) => {
+      if (!document.getElementById('lockScreen').classList.contains('hidden')) {
+        if (/^\d$/.test(e.key)) handlePinDigit(e.key);
+        else if (e.key === 'Backspace') { pinBuffer = pinBuffer.slice(0, -1); renderPinDots(); }
+      }
+    });
+
+    document.getElementById('desktopLockBtn').addEventListener('click', lockApp);
+    document.getElementById('mobileLockBtn').addEventListener('click', lockApp);
+
+    document.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+    document.querySelectorAll('[data-theme-set]').forEach((b) => b.addEventListener('click', () => applyTheme(b.dataset.themeSet)));
+    document.getElementById('mobileThemeCycleBtn').addEventListener('click', () => {
+      const order = ['amoled', 'dark', 'light'];
+      applyTheme(order[(order.indexOf(state.theme) + 1) % order.length]);
+    });
+
+    // Quick task add
+    document.getElementById('quickTaskForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = document.getElementById('taskTitleInput').value.trim();
+      if (!title) { showToast('اكتب اسم المهمة الأول'); return; }
+      state.tasks.unshift({
+        id: `tk-${Date.now()}`,
+        title,
+        deptId: document.getElementById('taskDeptInput').value,
+        supplier: document.getElementById('taskSupplierInput').value.trim(),
+        priority: document.getElementById('taskPriorityInput').value,
+        status: document.getElementById('taskStatusInput').value,
+        note: document.getElementById('taskNoteInput').value.trim(),
+        time: document.getElementById('taskTimeInput').value || '',
+        date: todayKey(),
+        createdAt: Date.now()
+      });
+      document.getElementById('taskTitleInput').value = '';
+      document.getElementById('taskNoteInput').value = '';
+      document.getElementById('taskSupplierInput').value = '';
+      saveState();
+      renderTasks();
+      showToast('تمت إضافة المهمة');
+    });
+
+    document.getElementById('deptCardsGrid').addEventListener('click', (e) => {
+      const card = e.target.closest('[data-dept-filter]');
+      if (!card) return;
+      selectedDeptFilter = selectedDeptFilter === card.dataset.deptFilter ? 'all' : card.dataset.deptFilter;
+      renderTasks();
+    });
+    document.getElementById('showAllDeptsBtn').addEventListener('click', () => { selectedDeptFilter = 'all'; renderTasks(); });
+    document.getElementById('taskSearchInput').addEventListener('input', renderTasks);
+    document.getElementById('taskFilterPriority').addEventListener('change', renderTasks);
+    document.getElementById('taskFilterStatus').addEventListener('change', renderTasks);
+
+    document.getElementById('tasksList').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-task-action]');
+      if (!btn) return;
+      const t = state.tasks.find((x) => x.id === btn.dataset.id);
+      if (!t) return;
+      if (btn.dataset.taskAction === 'toggle-done') {
+        t.status = t.status === 'done' ? 'pending' : 'done';
+        saveState(); renderTasks();
+      } else if (btn.dataset.taskAction === 'delete') {
+        state.tasks = state.tasks.filter((x) => x.id !== btn.dataset.id);
+        saveState(); renderTasks(); showToast('تم حذف المهمة');
+      }
+    });
+    document.getElementById('tasksList').addEventListener('change', (e) => {
+      const sel = e.target.closest('[data-task-status]');
+      if (!sel) return;
+      const t = state.tasks.find((x) => x.id === sel.dataset.taskStatus);
+      if (t) { t.status = sel.value; saveState(); renderTasks(); }
+    });
+
+    // Quotes events
+    document.getElementById('searchWindowDaysInput').addEventListener('change', (e) => {
+      state.searchWindowDays = Math.max(1, Math.min(365, Number(e.target.value) || 25));
+      saveState(); renderCompareResult();
+    });
+    document.getElementById('shortWindowDaysInput').addEventListener('change', (e) => {
+      state.shortWindowDays = Math.max(1, Math.min(60, Number(e.target.value) || 2));
+      saveState(); renderCompareResult();
+    });
+    document.getElementById('quoteItemInput').addEventListener('change', (e) => {
+      const pack = state.packSizes[e.target.value.trim()];
+      if (pack) document.getElementById('quotePackInput').value = pack;
+    });
+    document.getElementById('addQuoteForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const item = document.getElementById('quoteItemInput').value.trim();
+      const supplier = document.getElementById('quoteSupplierInput').value.trim();
+      const date = document.getElementById('quoteDateInput').value || todayKey();
+      const price = Number(document.getElementById('quotePriceInput').value);
+      const mode = document.getElementById('quotePriceTypeInput').value;
+      const pack = Number(document.getElementById('quotePackInput').value) || state.packSizes[item] || 1;
+      if (!item || !supplier || !price) { showToast('اكتب الصنف والمورد والسعر'); return; }
+
+      if (mode === 'auto') {
+        const inferred = inferPriceType(item, price, pack);
+        if (!inferred) {
+          pendingQuoteDraft = { date, item, supplier, price, pack };
+          document.getElementById('priceTypeModalText').textContent = `الصنف «${item}» بسعر ${price} ج.م — ده سعر قطعة ولا كرتونة (${pack} قطعة)؟`;
+          document.getElementById('priceTypeModal').classList.remove('hidden');
+          return;
+        }
+        commitQuote({ date, item, supplier, price, priceType: inferred, pack });
+      } else {
+        commitQuote({ date, item, supplier, price, priceType: mode, pack });
+      }
+      document.getElementById('quotePriceInput').value = '';
+    });
+
+    document.getElementById('chooseUnitBtn').addEventListener('click', () => {
+      document.getElementById('priceTypeModal').classList.add('hidden');
+      if (pendingQuoteDraft) { commitQuote({ ...pendingQuoteDraft, priceType: 'unit' }); pendingQuoteDraft = null; }
+    });
+    document.getElementById('chooseCartonBtn').addEventListener('click', () => {
+      document.getElementById('priceTypeModal').classList.add('hidden');
+      if (pendingQuoteDraft) { commitQuote({ ...pendingQuoteDraft, priceType: 'carton' }); pendingQuoteDraft = null; }
+    });
+    document.getElementById('cancelPriceTypeBtn').addEventListener('click', () => {
+      document.getElementById('priceTypeModal').classList.add('hidden');
+      pendingQuoteDraft = null;
+    });
+
+    document.getElementById('compareItemInput').addEventListener('input', renderCompareResult);
+    document.getElementById('quoteTableFilter').addEventListener('input', renderQuotes);
+    document.getElementById('quotesList').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-quote-delete]');
+      if (!btn) return;
+      state.quotes = state.quotes.filter((q) => q.id !== btn.dataset.quoteDelete);
+      saveState(); renderQuotes(); renderCompareResult();
+    });
+
+    // Orders events
+    document.getElementById('ordersDateFilter').addEventListener('change', renderOrders);
+    document.getElementById('addOrderForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const supplier = document.getElementById('orderSupplierInput').value.trim();
+      const item = document.getElementById('orderItemInput').value.trim();
+      const qty = Number(document.getElementById('orderQtyInput').value) || 1;
+      const price = Number(document.getElementById('orderPriceInput').value) || 0;
+      const delivery = document.getElementById('orderDeliveryInput').value.trim();
+      const date = document.getElementById('ordersDateFilter').value || todayKey();
+      if (!supplier || !item) { showToast('اكتب اسم المورد والصنف'); return; }
+      state.orders.unshift({ id: `o-${Date.now()}`, date, supplier, item, qty, price, delivery, status: 'مسودة' });
+      if (document.getElementById('orderCreateTaskCheck').checked) {
+        state.tasks.unshift({
+          id: `tk-${Date.now() + 1}`, title: `متابعة استلام أوردر: ${item} (${qty} كرتونة)`,
+          deptId: 'procurement', supplier, priority: 'essential', status: 'waiting',
+          date, time: '', note: delivery ? `ميعاد التسليم: ${delivery}` : '', createdAt: Date.now()
+        });
+      }
+      document.getElementById('orderItemInput').value = '';
+      document.getElementById('orderQtyInput').value = '';
+      document.getElementById('orderPriceInput').value = '';
+      saveState(); renderOrders(); renderTasks(); showToast('تمت إضافة البند للأوردر');
+    });
+
+    document.getElementById('ordersGroupedContainer').addEventListener('click', (e) => {
+      const cp = e.target.closest('[data-copy-order]');
+      if (cp) { copyTextFallback(buildSupplierOrderText(cp.dataset.copyOrder)); return; }
+      const wa = e.target.closest('[data-wa-order]');
+      if (wa) {
+        const txt = encodeURIComponent(buildSupplierOrderText(wa.dataset.waOrder));
+        window.open(`https://wa.me/?text=${txt}`, '_blank');
+        return;
+      }
+      const del = e.target.closest('[data-order-delete]');
+      if (del) {
+        state.orders = state.orders.filter((o) => o.id !== del.dataset.orderDelete);
+        saveState(); renderOrders();
+      }
+    });
+    document.getElementById('ordersGroupedContainer').addEventListener('change', (e) => {
+      const sel = e.target.closest('[data-order-status]');
+      if (!sel) return;
+      const o = state.orders.find((x) => x.id === sel.dataset.orderStatus);
+      if (o) { o.status = sel.value; saveState(); }
+    });
+
+    // Attendance events
+    document.getElementById('punchInBtn').addEventListener('click', () => doPunch('in'));
+    document.getElementById('punchOutBtn').addEventListener('click', () => doPunch('out'));
+    document.getElementById('manualAttendanceForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const date = document.getElementById('attDateInput').value;
+      if (!date) return;
+      let rec = state.attendance.find((r) => r.date === date);
+      if (!rec) { rec = { date, inTime: '', outTime: '', note: '' }; state.attendance.push(rec); }
+      rec.inTime = document.getElementById('attInInput').value || rec.inTime;
+      rec.outTime = document.getElementById('attOutInput').value || rec.outTime;
+      rec.note = document.getElementById('attNoteInput').value.trim();
+      saveState(); renderAttendance(); showToast('تم حفظ بصمة اليوم');
+    });
+    document.getElementById('adjustmentForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const amount = Number(document.getElementById('adjAmountInput').value);
+      if (!amount) return;
+      state.adjustments.unshift({
+        id: `adj-${Date.now()}`,
+        type: document.getElementById('adjTypeInput').value,
+        amount,
+        date: document.getElementById('adjDateInput').value || todayKey(),
+        note: document.getElementById('adjNoteInput').value.trim()
+      });
+      document.getElementById('adjAmountInput').value = '';
+      document.getElementById('adjNoteInput').value = '';
+      saveState(); renderAttendance(); showToast('تم تسجيل الحركة');
+    });
+    document.getElementById('adjustmentsList').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-adj-del]');
+      if (!btn) return;
+      state.adjustments = state.adjustments.filter((a) => a.id !== btn.dataset.adjDel);
+      saveState(); renderAttendance();
+    });
+    document.getElementById('attendanceLogContainer').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-att-del]');
+      if (!btn) return;
+      state.attendance = state.attendance.filter((r) => r.date !== btn.dataset.attDel);
+      saveState(); renderAttendance();
+    });
+
+    // Departments & settings events
+    document.getElementById('addDeptForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('newDeptName').value.trim();
+      if (!name) return;
+      state.departments.push({ id: `d-${Date.now()}`, name, color: document.getElementById('newDeptColor').value, icon: 'folder' });
+      document.getElementById('newDeptName').value = '';
+      saveState(); syncDatalists(); renderTasks(); renderCharts(); showToast('تمت إضافة القسم');
+    });
+    document.getElementById('manageDeptsList').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-dept-del]');
+      if (!btn || state.departments.length <= 1) return;
+      state.departments = state.departments.filter((d) => d.id !== btn.dataset.deptDel);
+      saveState(); syncDatalists(); renderTasks(); renderCharts();
+    });
+
+    document.getElementById('copyPrivateScriptBtn').addEventListener('click', () => copyTextFallback(PRIVATE_APPS_SCRIPT));
+    document.getElementById('copyWorkScriptBtn').addEventListener('click', () => copyTextFallback(WORK_APPS_SCRIPT));
+    document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+      state.privateSheetUrl = document.getElementById('privateSheetUrl').value.trim();
+      state.workSheetUrl = document.getElementById('workSheetUrl').value.trim();
+      state.salary = Number(document.getElementById('settingSalary').value) || 12400;
+      const newPin = document.getElementById('settingPin').value.trim();
+      if (/^\d{4,10}$/.test(newPin)) state.pin = newPin;
+      state.reminderMins = Math.max(5, Number(document.getElementById('settingReminderMins').value) || 60);
+      saveState(); renderAttendance(); showToast('تم حفظ الإعدادات');
+    });
+
+    async function syncSheets(which) {
+      const url = which === 'private' ? state.privateSheetUrl : state.workSheetUrl;
+      if (!url) {
+        switchTab('reports');
+        showToast('حط رابط Apps Script في الإعدادات الأول');
+        return;
+      }
+      try {
+        await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain' },
+          body: JSON.stringify(which === 'private'
+            ? { tasks: state.tasks, attendance: state.attendance, adjustments: state.adjustments }
+            : { type: 'ping' })
+        });
+        showToast('تمت المزامنة مع Google Sheet');
+      } catch (e) {
+        showToast('تعذّر الاتصال من المعاينة — هيشتغل كامل على GitHub Pages');
+      }
+    }
+    document.getElementById('syncTopBtn').addEventListener('click', () => syncSheets('private'));
+    document.getElementById('syncPrivateNowBtn').addEventListener('click', () => syncSheets('private'));
+    document.getElementById('syncWorkNowBtn').addEventListener('click', () => syncSheets('work'));
+
+    document.getElementById('exportBackupBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `ramon-hub-backup-${todayKey()}.json`;
+      a.click();
+    });
+    document.getElementById('importBackupInput').addEventListener('change', (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const parsed = JSON.parse(r.result);
+          Object.assign(state, parsed);
+          saveState(); renderAll(); showToast('تم استيراد النسخة الاحتياطية');
+        } catch (err) { showToast('ملف غير صالح'); }
+      };
+      r.readAsText(f);
+    });
+
+    function renderAliases() {
+      const box = document.getElementById('aliasesList');
+      if (!box) return;
+      const entries = Object.entries(state.aliases || {});
+      box.innerHTML = entries.length === 0
+        ? '<span class="text-xs app-soft">لسه مفيش اختصارات مضافة.</span>'
+        : entries.map(([k, v]) => `
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold app-elevated border border-pink-500/30">
+            <span class="text-pink-400">«${escapeHtml(k)}»</span>
+            <span class="app-soft">←</span>
+            <span>${escapeHtml(v)}</span>
+            <button type="button" data-alias-del="${escapeHtml(k)}" class="text-rose-400 mr-1">×</button>
+          </span>
+        `).join('');
+    }
+
+    const ttsBtnEl = document.getElementById('ttsToggleBtn');
+    if (ttsBtnEl) {
+      ttsBtnEl.addEventListener('click', () => {
+        unlockTTS();
+        state.ttsEnabled = state.ttsEnabled === false ? true : false;
+        saveState();
+        updateTtsButtonUI();
+        showToast(state.ttsEnabled ? 'الرد الصوتي شغال (مناسب للإيربودز)' : 'تم كتم الرد الصوتي');
+        if (state.ttsEnabled) speakArabic('تمام، الصوت شغال وتقدر تكلمني وتسمع الرد', true);
+        else stopSpeaking();
+      });
+    }
+    const replayBtnEl = document.getElementById('voiceReplayBtn');
+    if (replayBtnEl) {
+      replayBtnEl.addEventListener('click', () => {
+        unlockTTS();
+        if (lastSpokenReply) speakArabic(lastSpokenReply, true);
+      });
+    }
+    document.getElementById('voiceCancelBtn')?.addEventListener('click', () => stopSpeaking());
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => getBestArabicVoice();
+    }
+    updateTtsButtonUI();
+    document.getElementById('voiceGuideBtn').addEventListener('click', () => document.getElementById('voiceGuideModal').classList.remove('hidden'));
+    document.getElementById('closeVoiceGuideBtn').addEventListener('click', () => document.getElementById('voiceGuideModal').classList.add('hidden'));
+    document.getElementById('voiceGuideModal').addEventListener('click', (e) => {
+      if (e.target.id === 'voiceGuideModal') document.getElementById('voiceGuideModal').classList.add('hidden');
+    });
+
+    document.getElementById('addAliasForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const f = document.getElementById('aliasFromInput').value.trim();
+      const t = document.getElementById('aliasToInput').value.trim();
+      if (!f || !t) return;
+      state.aliases = state.aliases || {};
+      state.aliases[f] = t;
+      document.getElementById('aliasFromInput').value = '';
+      document.getElementById('aliasToInput').value = '';
+      saveState(); renderAliases(); showToast(`تم ربط «${f}» بـ «${t}»`);
+    });
+    document.getElementById('aliasesList').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-alias-del]');
+      if (!btn) return;
+      delete state.aliases[btn.dataset.aliasDel];
+      saveState(); renderAliases();
+    });
+
+    // Global Voice
+    document.getElementById('globalMicBtn').addEventListener('click', startGlobalVoice);
+    document.getElementById('stopListeningBtn').addEventListener('click', () => { if (recognition) try { recognition.stop(); } catch (e) {} });
+    document.getElementById('voiceConfirmBtn').addEventListener('click', executeVoiceConfirm);
+    document.getElementById('voiceCancelBtn').addEventListener('click', () => { document.getElementById('voiceModal').classList.add('hidden'); pendingVoiceAction = null; });
+    document.getElementById('closeVoiceModalBtn').addEventListener('click', () => { document.getElementById('voiceModal').classList.add('hidden'); pendingVoiceAction = null; });
+
+    document.getElementById('dismissReminderBtn').addEventListener('click', () => document.getElementById('reminderBanner').classList.add('hidden'));
+    document.getElementById('notifToggleBtn').addEventListener('click', () => {
+      const banner = document.getElementById('reminderBanner');
+      banner.classList.toggle('hidden');
+    });
+
+    // Live clock
+    function tickClock() {
+      const now = new Date();
+      const el = document.getElementById('liveClock');
+      if (el) el.textContent = now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+    setInterval(tickClock, 1000);
+    setInterval(checkReminders, 60000);
+
+    // Boot
+    carryOverTasks();
+    applyTheme(state.theme || 'amoled');
+    renderPinDots();
+    tickClock();
+    if (window.lucide) window.lucide.createIcons();
+    if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
