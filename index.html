@@ -3297,14 +3297,68 @@ function writeSheet_(ss, name, arr) {
   arr.forEach(function(o){ sh.appendRow(headers.map(function(h){ return o[h] ?? ''; })); });
 }`;
 
-    const WORK_APPS_SCRIPT = `// Google Apps Script لشيت 2026عروض اسعار ورقيات
+    const WORK_APPS_SCRIPT = `// Google Apps Script لشيت 2026عروض اسعار ورقيات (قراءة كاملة + حفظ عروض جديدة)
 function doGet() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var cfg = ss.getSheetByName('اعدادات');
-  var searchDays = cfg ? cfg.getRange('J1').getValue() : 25;
+  var searchDays = cfg ? (Number(cfg.getRange('J1').getValue()) || 25) : 25;
+  var suppliers = [], items = [], packSizes = {};
+  if (cfg) {
+    var vals = cfg.getDataRange().getValues();
+    for (var i = 1; i < vals.length; i++) {
+      var it = String(vals[i][0] || '').trim();
+      var sup = String(vals[i][1] || '').trim();
+      if (it && items.indexOf(it) === -1) items.push(it);
+      if (sup && suppliers.indexOf(sup) === -1) suppliers.push(sup);
+      // مرجع العبوات (العمودين اللي فيه اسم الصنف وعدد القطع لو موجودين)
+      if (vals[i].length >= 8) {
+        var refItem = String(vals[i][6] || '').trim();
+        var refPack = Number(vals[i][7]) || 0;
+        if (refItem && refPack > 0) packSizes[refItem] = refPack;
+      }
+    }
+  }
+  var quotes = [];
+  var qSh = ss.getSheetByName('عروض');
+  if (qSh) {
+    var qVals = qSh.getDataRange().getValues();
+    var start = Math.max(1, qVals.length - 500);
+    for (var r = qVals.length - 1; r >= start; r--) {
+      var row = qVals[r];
+      var dVal = row[0];
+      var dateStr = '';
+      if (dVal instanceof Date) {
+        dateStr = Utilities.formatDate(dVal, Session.getScriptTimeZone(), 'yyyy-MM-dd');
+      } else {
+        dateStr = String(dVal || '').slice(0, 10);
+      }
+      var itemName = String(row[1] || '').trim();
+      var supplierName = String(row[2] || '').trim();
+      var uPrice = Number(row[3]) || 0;
+      var cPrice = Number(row[4]) || 0;
+      var pack = Number(row[5]) || 1;
+      if (itemName && (uPrice > 0 || cPrice > 0)) {
+        quotes.push({
+          id: 'gs-' + r,
+          date: dateStr,
+          item: itemName,
+          supplier: supplierName,
+          unitPrice: uPrice || (pack > 0 ? Number((cPrice / pack).toFixed(2)) : cPrice),
+          cartonPrice: cPrice || Number((uPrice * pack).toFixed(2)),
+          pack: pack,
+          note: String(row[6] || '')
+        });
+        if (pack > 0 && !packSizes[itemName]) packSizes[itemName] = pack;
+      }
+    }
+  }
   return ContentService.createTextOutput(JSON.stringify({
-    searchWindowDays: Number(searchDays) || 25,
-    status: 'connected'
+    status: 'connected',
+    searchWindowDays: searchDays,
+    suppliers: suppliers,
+    items: items,
+    packSizes: packSizes,
+    quotes: quotes
   })).setMimeType(ContentService.MimeType.JSON);
 }
 function doPost(e) {
@@ -3588,6 +3642,13 @@ function doPost(e) {
     });
 
     async function syncSheets(which) {
+      const inputId = which === 'private' ? 'privateSheetUrl' : 'workSheetUrl';
+      const typedUrl = (document.getElementById(inputId)?.value || '').trim();
+      if (typedUrl) {
+        if (which === 'private') state.privateSheetUrl = typedUrl;
+        else state.workSheetUrl = typedUrl;
+        saveState();
+      }
       const url = which === 'private' ? state.privateSheetUrl : state.workSheetUrl;
       if (!url) {
         switchTab('reports');
@@ -3595,16 +3656,41 @@ function doPost(e) {
         return;
       }
       try {
-        await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain' },
-          body: JSON.stringify(which === 'private'
-            ? { tasks: state.tasks, attendance: state.attendance, adjustments: state.adjustments }
-            : { type: 'ping' })
-        });
-        showToast('تمت المزامنة مع Google Sheet');
+        if (which === 'work') {
+          showToast('جاري سحب الأصناف والعروض من شيت الورقيات...');
+          const res = await fetch(url);
+          if (!res.ok) throw new Error('HTTP_' + res.status);
+          const data = await res.json();
+          if (data.searchWindowDays) state.searchWindowDays = Number(data.searchWindowDays) || 25;
+          if (Array.isArray(data.suppliers) && data.suppliers.length) {
+            state.suppliers = Array.from(new Set([...data.suppliers, ...state.suppliers]));
+          }
+          if (data.packSizes && typeof data.packSizes === 'object') {
+            state.packSizes = { ...state.packSizes, ...data.packSizes };
+          }
+          if (Array.isArray(data.items)) {
+            data.items.forEach((it) => { if (it && !(it in state.packSizes)) state.packSizes[it] = state.packSizes[it] || 0; });
+          }
+          if (Array.isArray(data.quotes) && data.quotes.length) {
+            state.quotes = data.quotes;
+          }
+          saveState();
+          syncDatalists();
+          renderQuotes();
+          renderCompareResult();
+          renderCharts();
+          const itemCount = Object.keys(state.packSizes || {}).length;
+          showToast(`تم سحب ${itemCount} صنف و ${state.quotes.length} عرض سعر من شيت الورقيات`);
+        } else {
+          await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain' },
+            body: JSON.stringify({ tasks: state.tasks, attendance: state.attendance, adjustments: state.adjustments })
+          });
+          showToast('تمت مزامنة الشيت الخاص بنجاح');
+        }
       } catch (e) {
-        showToast('تعذّر الاتصال من المعاينة — هيشتغل كامل على GitHub Pages');
+        showToast(`تعذّرت المزامنة (${e.message}) — راجع رابط Apps Script وصلاحية Anyone`);
       }
     }
     document.getElementById('syncTopBtn').addEventListener('click', () => syncSheets('private'));
