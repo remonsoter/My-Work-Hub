@@ -1745,7 +1745,8 @@
               <div class="flex items-center gap-3 text-xs font-extrabold tabular-nums">
                 ${c.lateMins > 0 ? `<span class="text-rose-400">تأخير ${c.lateMins} د (-${c.deduction.toFixed(1)})</span>` : ''}
                 ${c.bonus > 0 ? `<span class="text-emerald-400">+${c.bonus.toFixed(1)} ج.م</span>` : ''}
-                <button type="button" data-att-del="${escapeHtml(r.date)}" class="text-rose-400 p-1"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                <button type="button" data-att-edit="${escapeHtml(r.date)}" title="تعديل البصمة" class="text-cyan-400 hover:text-cyan-300 p-1"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                <button type="button" data-att-del="${escapeHtml(r.date)}" title="حذف البصمة" class="text-rose-400 hover:text-rose-300 p-1"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
               </div>
             </div>
           `;
@@ -3588,8 +3589,8 @@ function doPost(e) {
       if (!date) return;
       let rec = state.attendance.find((r) => r.date === date);
       if (!rec) { rec = { date, inTime: '', outTime: '', note: '' }; state.attendance.push(rec); }
-      rec.inTime = document.getElementById('attInInput').value || rec.inTime;
-      rec.outTime = document.getElementById('attOutInput').value || rec.outTime;
+      rec.inTime = document.getElementById('attInInput').value;
+      rec.outTime = document.getElementById('attOutInput').value;
       rec.note = document.getElementById('attNoteInput').value.trim();
       saveState(); renderAttendance(); showToast('تم حفظ بصمة اليوم');
     });
@@ -3615,6 +3616,23 @@ function doPost(e) {
       saveState(); renderAttendance();
     });
     document.getElementById('attendanceLogContainer').addEventListener('click', (e) => {
+      const editBtn = e.target.closest('[data-att-edit]');
+      if (editBtn) {
+        const rec = state.attendance.find((r) => r.date === editBtn.dataset.attEdit);
+        if (!rec) return;
+        const dIn = document.getElementById('attDateInput');
+        const inIn = document.getElementById('attInInput');
+        const outIn = document.getElementById('attOutInput');
+        const noteIn = document.getElementById('attNoteInput');
+        dIn.value = rec.date || todayKey();
+        inIn.value = rec.inTime || '';
+        outIn.value = rec.outTime || '';
+        noteIn.value = rec.note || '';
+        dIn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        inIn.focus();
+        showToast(`عدّل بيانات يوم ${rec.date} واضغط حفظ`);
+        return;
+      }
       const btn = e.target.closest('[data-att-del]');
       if (!btn) return;
       state.attendance = state.attendance.filter((r) => r.date !== btn.dataset.attDel);
