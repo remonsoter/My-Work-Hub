@@ -76,7 +76,7 @@
       overflow-x: clip !important;
       font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
       background: var(--ambient-bg), var(--bg-page);
-      background-attachment: fixed;
+      background-attachment: scroll;
       color: var(--text-main);
       font-size: 16px;
       -webkit-font-smoothing: antialiased;
@@ -93,8 +93,7 @@
       background: var(--bg-surface);
       border: 1px solid var(--border);
       box-shadow: var(--shadow-card);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      /* GPU-friendly solid/translucent surface without heavy per-card blur */
       border-radius: 28px !important;
     }
     .app-elevated {
@@ -118,6 +117,8 @@
     }
     @media (max-width: 1023px) {
       .bottom-nav {
+      will-change: transform;
+      transform: translateZ(0);
         left: 12px !important;
         right: 12px !important;
         bottom: 10px !important;
@@ -159,7 +160,7 @@
 
     .bottom-nav {
       background: var(--nav-bg);
-      backdrop-filter: blur(12px);
+      
       border-top: 1px solid var(--border);
     }
     @media (min-width: 1024px) {
@@ -216,7 +217,7 @@
       font-size: 13px;
       border: 1px solid var(--border);
       background: var(--bg-elevated);
-      backdrop-filter: blur(12px);
+      
       transition: transform 0.16s ease, border-color 0.16s ease;
     }
     .fluid-pill:hover { transform: translateY(-1px); border-color: rgba(34,211,238,0.6); }
@@ -237,7 +238,7 @@
         border-radius: 32px;
         border: 1px solid var(--border) !important;
         background: var(--bg-surface) !important;
-        backdrop-filter: blur(18px);
+        
         box-shadow: var(--shadow-card);
       }
     }
@@ -274,7 +275,7 @@
     [data-theme="light"] .app-surface {
       border-radius: 28px !important;
       border: 1px solid rgba(20, 20, 26, 0.045);
-      box-shadow: 0 10px 30px rgba(20, 20, 26, 0.055), 0 1px 4px rgba(20, 20, 26, 0.02);
+      box-shadow: 0 4px 14px rgba(20, 20, 26, 0.05);
     }
     .c2-hero {
       position: relative;
@@ -420,7 +421,7 @@
       background: #ffffff;
       border-radius: 26px;
       padding: 16px 18px;
-      box-shadow: 0 10px 28px rgba(20, 20, 26, 0.055), 0 1px 4px rgba(20,20,26,0.02);
+      box-shadow: 0 4px 14px rgba(20, 20, 26, 0.05);
       border: 1px solid rgba(20,20,26,0.04);
       color: #14141a;
     }
@@ -445,6 +446,7 @@
     }
     /* Giant Iridescent AI Voice Orb (Concept #2) */
     .c2-mic-orb {
+      will-change: transform;
       width: 96px !important;
       height: 96px !important;
       border-radius: 999px !important;
@@ -647,7 +649,7 @@
     <!-- CONTENT AREA -->
     <div class="flex-1 min-w-0 pb-52 lg:pb-16">
       <!-- Top Bar -->
-      <header class="app-header-pill sticky top-2 z-30 px-4 sm:px-6 py-3 flex items-center justify-between gap-3" style="background: var(--nav-bg); backdrop-filter: blur(18px);">
+      <header class="app-header-pill sticky top-2 z-30 px-4 sm:px-6 py-3 flex items-center justify-between gap-3" style="background: var(--nav-bg); ">
         <div class="min-w-0">
           <div id="topTitle" class="text-xl sm:text-2xl font-black truncate">المهام اليومية</div>
           <div id="topDate" class="text-xs sm:text-sm app-muted truncate"></div>
@@ -4826,7 +4828,13 @@ function doPost(e) {
       const totalTasks = activeTasks.length + doneTasks.length;
       const pct = totalTasks ? Math.round((doneTasks.length / totalTasks) * 100) : 0;
       const ords = state.orders.filter((o) => o.date === todayKey()).length;
-      const st = typeof getStaleItemsList === 'function' ? getStaleItemsList(30).length : 0;
+      const nowTs = Date.now();
+      if (!window.__cachedHeroStale || (nowTs - (window.__cachedHeroStaleTs || 0)) > 60000 || window.__cachedQuotesLen !== (state.quotes || []).length) {
+        window.__cachedHeroStale = typeof getStaleItemsList === 'function' ? getStaleItemsList(30).length : 0;
+        window.__cachedHeroStaleTs = nowTs;
+        window.__cachedQuotesLen = (state.quotes || []).length;
+      }
+      const st = window.__cachedHeroStale;
       const eEl = document.getElementById('heroEssCount');
       const oEl = document.getElementById('heroOrdersCount');
       const sEl = document.getElementById('heroStaleCount');
@@ -4997,7 +5005,7 @@ function doPost(e) {
     });
 
     updateFluidHero();
-    setInterval(updateFluidHero, 5000);
+    setInterval(updateFluidHero, 60000);
 
 
     // ---- BIOMETRIC-FIRST APP UNLOCK (Phone Fingerprint / Face ID / Windows Hello) ----
