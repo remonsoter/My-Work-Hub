@@ -1,0 +1,24 @@
+{
+  "appId": "com.remonsoter.myworkhub",
+  "appName": "مركز الإدارة",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "url": "https://remonsoter.github.io/My-Work-Hub/",
+    "cleartext": false,
+    "allowNavigation": [
+      "remonsoter.github.io",
+      "*.googleapis.com",
+      "script.google.com"
+    ]
+  },
+  "android": {
+    "backgroundColor": "#000000",
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "iconColor": "#06b6d4"
+    }
+  }
+}
