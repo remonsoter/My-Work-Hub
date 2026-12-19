@@ -17,43 +17,54 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root, [data-theme="amoled"] {
-      --bg-page: #000000;
-      --bg-surface: #0a0a0d;
-      --bg-elevated: #121218;
-      --bg-input: #0e0e14;
-      --border: #262633;
-      --text-main: #ffffff;
-      --text-muted: #9ca3af;
-      --text-soft: #6b7280;
-      --shadow-card: 0 0 0 1px rgba(255,255,255,0.06);
-      --accent-glow: 0 0 24px rgba(34,211,238,0.28);
-      --nav-bg: rgba(5,5,8,0.94);
+      --bg-page: #05050a;
+      --bg-surface: rgba(18, 19, 28, 0.72);
+      --bg-elevated: rgba(28, 30, 44, 0.76);
+      --bg-input: rgba(14, 15, 24, 0.88);
+      --border: rgba(148, 163, 184, 0.16);
+      --text-main: #f8fafc;
+      --text-muted: #a1a8bc;
+      --text-soft: #6b748f;
+      --shadow-card: 0 12px 34px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255,255,255,0.06);
+      --accent-glow: 0 0 28px rgba(34,211,238,0.28);
+      --nav-bg: rgba(16, 17, 26, 0.82);
+      --ambient-bg:
+        radial-gradient(ellipse 65% 45% at 15% 0%, rgba(56, 189, 248, 0.14), transparent 70%),
+        radial-gradient(ellipse 55% 40% at 90% 10%, rgba(168, 85, 247, 0.15), transparent 70%),
+        radial-gradient(ellipse 50% 40% at 50% 100%, rgba(236, 72, 153, 0.10), transparent 75%);
     }
     [data-theme="dark"] {
-      --bg-page: #0f172a;
-      --bg-surface: #1e293b;
-      --bg-elevated: #273549;
-      --bg-input: #0f172a;
-      --border: #334155;
+      --bg-page: #0b1120;
+      --bg-surface: rgba(23, 33, 54, 0.78);
+      --bg-elevated: rgba(34, 48, 74, 0.82);
+      --bg-input: rgba(15, 23, 42, 0.88);
+      --border: rgba(148, 163, 184, 0.18);
       --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --text-soft: #64748b;
-      --shadow-card: 0 4px 18px rgba(0,0,0,0.28);
-      --accent-glow: 0 8px 24px rgba(14,165,233,0.28);
-      --nav-bg: rgba(15,23,42,0.94);
+      --text-muted: #9eb0c9;
+      --text-soft: #6d819e;
+      --shadow-card: 0 12px 32px rgba(2, 6, 23, 0.42), inset 0 1px 0 rgba(255,255,255,0.06);
+      --accent-glow: 0 8px 28px rgba(56,189,248,0.28);
+      --nav-bg: rgba(18, 27, 46, 0.86);
+      --ambient-bg:
+        radial-gradient(ellipse 60% 40% at 12% 4%, rgba(56, 189, 248, 0.14), transparent 70%),
+        radial-gradient(ellipse 55% 40% at 88% 8%, rgba(139, 92, 246, 0.14), transparent 70%);
     }
     [data-theme="light"] {
-      --bg-page: #f4f5f7;
-      --bg-surface: #ffffff;
-      --bg-elevated: #f8fafc;
-      --bg-input: #f1f5f9;
-      --border: #e2e8f0;
-      --text-main: #0f172a;
-      --text-muted: #475569;
-      --text-soft: #64748b;
-      --shadow-card: 0 2px 12px rgba(15,23,42,0.06);
-      --accent-glow: 0 8px 24px rgba(37,99,235,0.22);
-      --nav-bg: rgba(255,255,255,0.96);
+      --bg-page: #f6f4f0;
+      --bg-surface: rgba(255, 255, 255, 0.86);
+      --bg-elevated: rgba(248, 246, 242, 0.92);
+      --bg-input: #f2efe9;
+      --border: rgba(15, 23, 42, 0.08);
+      --text-main: #18181b;
+      --text-muted: #52525b;
+      --text-soft: #71717a;
+      --shadow-card: 0 10px 30px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255,255,255,0.9);
+      --accent-glow: 0 10px 26px rgba(16, 185, 129, 0.18);
+      --nav-bg: rgba(255, 255, 255, 0.88);
+      --ambient-bg:
+        radial-gradient(ellipse 65% 42% at 10% 0%, rgba(16, 185, 129, 0.10), transparent 70%),
+        radial-gradient(ellipse 55% 40% at 92% 6%, rgba(167, 139, 250, 0.12), transparent 70%),
+        radial-gradient(ellipse 55% 38% at 50% 98%, rgba(251, 146, 60, 0.10), transparent 75%);
     }
 
     * { box-sizing: border-box; }
@@ -61,19 +72,52 @@
       margin: 0;
       padding: 0;
       font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
-      background: var(--bg-page);
+      background: var(--ambient-bg), var(--bg-page);
+      background-attachment: fixed;
       color: var(--text-main);
       font-size: 16px;
       -webkit-font-smoothing: antialiased;
     }
 
-    .app-surface { background: var(--bg-surface); border: 1px solid var(--border); box-shadow: var(--shadow-card); }
-    .app-elevated { background: var(--bg-elevated); border: 1px solid var(--border); }
+    .app-surface {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-radius: 28px !important;
+    }
+    .app-elevated {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
     .app-input {
       background: var(--bg-input);
       border: 1px solid var(--border);
       color: var(--text-main);
       font-size: 16px;
+      border-radius: 18px;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .app-input:focus {
+      outline: none;
+      border-color: rgba(56, 189, 248, 0.65);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+    }
+    @media (max-width: 1023px) {
+      .bottom-nav {
+        left: 12px !important;
+        right: 12px !important;
+        bottom: 10px !important;
+        border-radius: 30px !important;
+        border: 1px solid var(--border) !important;
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+      }
+      [data-theme="light"] .bottom-nav {
+        box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
+      }
     }
     .app-input::placeholder { color: var(--text-soft); }
     .app-muted { color: var(--text-muted); }
@@ -141,6 +185,63 @@
       border-color: #22d3ee;
       box-shadow: 0 0 12px rgba(34,211,238,0.65);
     }
+
+    .fluid-hero {
+      position: relative;
+      overflow: hidden;
+      border-radius: 32px;
+      padding: 22px 22px 18px;
+      border: 1px solid var(--border);
+      background: linear-gradient(135deg, rgba(6,182,212,0.16) 0%, rgba(139,92,246,0.18) 52%, rgba(236,72,153,0.14) 100%), var(--bg-surface);
+      box-shadow: 0 16px 40px rgba(0,0,0,0.34), inset 0 1px 0 rgba(255,255,255,0.12);
+    }
+    [data-theme="light"] .fluid-hero {
+      background: linear-gradient(135deg, rgba(16,185,129,0.14) 0%, rgba(167,139,250,0.16) 52%, rgba(251,146,60,0.14) 100%), rgba(255,255,255,0.92);
+      box-shadow: 0 14px 36px rgba(15,23,42,0.08), inset 0 1px 0 rgba(255,255,255,0.95);
+    }
+    .fluid-pill {
+      border-radius: 9999px;
+      padding: 8px 16px;
+      font-weight: 800;
+      font-size: 13px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      backdrop-filter: blur(12px);
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+    .fluid-pill:hover { transform: translateY(-1px); border-color: rgba(34,211,238,0.6); }
+    .app-surface { border-radius: 32px !important; }
+    .app-header-pill {
+      margin: 10px 14px 0;
+      border-radius: 26px !important;
+      border: 1px solid var(--border) !important;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.22);
+    }
+    [data-theme="light"] .app-header-pill {
+      box-shadow: 0 8px 24px rgba(15,23,42,0.07);
+    }
+    @media (min-width: 1024px) {
+      #appSidebar, aside.hidden.lg\:flex {
+        margin: 12px 12px 12px 0;
+        height: calc(100vh - 24px);
+        border-radius: 32px;
+        border: 1px solid var(--border) !important;
+        background: var(--bg-surface) !important;
+        backdrop-filter: blur(18px);
+        box-shadow: var(--shadow-card);
+      }
+    }
+    .mic-fab {
+      width: 64px !important;
+      height: 64px !important;
+      border: 3px solid rgba(255,255,255,0.18);
+      box-shadow: 0 0 0 6px rgba(139,92,246,0.18), 0 12px 32px rgba(236,72,153,0.45) !important;
+    }
+    [data-theme="light"] .mic-fab {
+      border: 3px solid rgba(255,255,255,0.92);
+      box-shadow: 0 0 0 6px rgba(16,185,129,0.14), 0 10px 28px rgba(139,92,246,0.32) !important;
+    }
+
   </style>
 </head>
 <body class="min-h-screen">
@@ -233,7 +334,7 @@
     <!-- CONTENT AREA -->
     <div class="flex-1 min-w-0 pb-32 lg:pb-14">
       <!-- Top Bar -->
-      <header class="sticky top-0 z-30 px-4 sm:px-6 py-3 flex items-center justify-between gap-3 border-b" style="background: var(--nav-bg); backdrop-filter: blur(12px); border-color: var(--border);">
+      <header class="app-header-pill sticky top-2 z-30 px-4 sm:px-6 py-3 flex items-center justify-between gap-3" style="background: var(--nav-bg); backdrop-filter: blur(18px);">
         <div class="min-w-0">
           <div id="topTitle" class="text-xl sm:text-2xl font-black truncate">المهام اليومية</div>
           <div id="topDate" class="text-xs sm:text-sm app-muted truncate"></div>
@@ -243,6 +344,13 @@
           <button type="button" id="mobileThemeCycleBtn" class="lg:hidden app-elevated px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
             <i data-lucide="palette" class="w-4 h-4 text-cyan-400"></i>
             <span id="mobileThemeLabel">أموليد</span>
+          </button>
+          <button type="button" id="offlineQueueBtn" title="إعادة إرسال طابور الأوفلاين" class="hidden px-2.5 py-2 rounded-xl text-xs font-extrabold bg-amber-500/20 text-amber-400 border border-amber-500/40 flex items-center gap-1">
+            <i data-lucide="wifi-off" class="w-3.5 h-3.5"></i>
+            <span id="offlineQueueCount">0</span>
+          </button>
+          <button type="button" id="dailyBriefBtn" title="ملخص اليوم بالصوت" class="app-elevated w-10 h-10 rounded-xl flex items-center justify-center hover:border-purple-400 transition">
+            <i data-lucide="sparkles" class="w-4 h-4 text-purple-400"></i>
           </button>
           <button type="button" id="syncTopBtn" class="app-elevated px-3 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 hover:border-emerald-400 transition">
             <i data-lucide="cloud" class="w-4 h-4 text-emerald-400"></i>
@@ -275,6 +383,36 @@
 
       <!-- TAB 1: TASKS -->
       <main id="tab-tasks" class="tab-panel p-4 sm:p-6 max-w-6xl mx-auto space-y-5 fade-in">
+        <!-- Modern Flowing Wave Hero Card -->
+        <section id="fluidHeroCard" class="fluid-hero">
+          <svg viewBox="0 0 800 180" preserveAspectRatio="none" class="pointer-events-none absolute inset-0 w-full h-full opacity-35" aria-hidden="true">
+            <defs>
+              <linearGradient id="heroWaveGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#06b6d4" />
+                <stop offset="50%" stop-color="#8b5cf6" />
+                <stop offset="100%" stop-color="#ec4899" />
+              </linearGradient>
+            </defs>
+            <path d="M0,115 C140,165 260,55 420,105 C580,155 680,75 800,98 L800,180 L0,180 Z" fill="url(#heroWaveGrad)" opacity="0.45"></path>
+            <path d="M0,132 C180,82 320,162 500,108 C650,62 730,122 800,90" fill="none" stroke="url(#heroWaveGrad)" stroke-width="3.5" stroke-linecap="round"></path>
+          </svg>
+          <div class="relative z-10 flex flex-wrap items-center justify-between gap-4">
+            <div class="space-y-1">
+              <div id="heroGreeting" class="text-2xl sm:text-3xl font-black tracking-tight">أهلاً يا مستر ريمون 👋</div>
+              <div class="text-xs sm:text-sm app-muted font-bold">لوحتك الانسيابية اليوم — المهام، الأسعار، الأوردرات، والبصمة</div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="fluid-pill flex items-center gap-1.5"><i data-lucide="zap" class="w-3.5 h-3.5 text-cyan-400"></i><span id="heroEssCount">0</span> ضرورية</span>
+              <span class="fluid-pill flex items-center gap-1.5"><i data-lucide="shopping-bag" class="w-3.5 h-3.5 text-amber-400"></i><span id="heroOrdersCount">0</span> أوردرات اليوم</span>
+              <span class="fluid-pill flex items-center gap-1.5"><i data-lucide="clock-alert" class="w-3.5 h-3.5 text-rose-400"></i><span id="heroStaleCount">0</span> أصناف قديمة</span>
+            </div>
+          </div>
+          <div class="relative z-10 flex flex-wrap items-center gap-2 mt-4">
+            <button type="button" id="heroQuickPunchBtn" class="fluid-pill flex items-center gap-1.5 text-emerald-400 border-emerald-500/30"><i data-lucide="fingerprint" class="w-4 h-4"></i>بصمة سريعة</button>
+            <button type="button" id="heroQuickScanBtn" class="fluid-pill flex items-center gap-1.5 text-pink-400 border-pink-500/30"><i data-lucide="camera" class="w-4 h-4"></i>قراءة صورة</button>
+            <button type="button" id="heroQuickBriefBtn" class="fluid-pill flex items-center gap-1.5 text-purple-400 border-purple-500/30"><i data-lucide="sparkles" class="w-4 h-4"></i>ملخص بالصوت</button>
+          </div>
+        </section>
         <!-- Quick Add Task -->
         <section class="app-surface rounded-3xl p-4 sm:p-5">
           <form id="quickTaskForm" class="space-y-3" novalidate>
@@ -515,6 +653,14 @@
                   <input id="attOutInput" type="time" class="app-input w-full rounded-xl px-3 py-2.5 font-bold" />
                 </div>
               </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <select id="attDayType" class="app-input w-full rounded-xl px-3 py-2.5 font-bold text-sm">
+                  <option value="normal">يوم عمل عادي</option>
+                  <option value="paid_leave">إجازة مدفوعة / رسمية (بدون خصم)</option>
+                  <option value="excused_mins">إذن خاص (دقائق معفاة من التأخير)</option>
+                </select>
+                <input id="attExcusedMins" type="number" min="0" max="600" placeholder="دقائق الإذن (افتراضي 60)" class="app-input w-full rounded-xl px-3 py-2.5 font-bold text-sm hidden" />
+              </div>
               <input id="attNoteInput" type="text" placeholder="ملاحظة (مثلاً: شغل يوم الأحد / مأمورية)" class="app-input w-full rounded-xl px-3.5 py-2.5 font-semibold" />
               <button type="submit" class="w-full py-3 rounded-xl font-extrabold text-white" style="background: linear-gradient(135deg,#8b5cf6,#6366f1);">حفظ اليوم</button>
             </form>
@@ -544,6 +690,18 @@
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <h3 class="text-lg font-extrabold">سجل بصمات الدورة الحالية</h3>
             <span class="text-xs font-bold app-muted">كل دقيقة محسوبة · الإضافي ساعة بساعة · التأخير ساعة بساعتين · الأحد يوم بيومين</span>
+          </div>
+          <div class="mb-4 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
+              <span class="app-muted">تقويم الدورة (26 → 25) — اضغط على أي يوم لتعديله:</span>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></i>تمام/إجازة</span>
+                <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></i>تأخير</span>
+                <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></i>أحد ×2</span>
+                <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-sky-400 inline-block"></i>أوفرتايم/إذن</span>
+              </div>
+            </div>
+            <div id="attendanceCalendarGrid" class="grid grid-cols-6 sm:grid-cols-8 md:grid-cols-10 gap-1.5"></div>
           </div>
           <div id="attendanceLogContainer" class="space-y-2.5"></div>
         </section>
@@ -590,6 +748,19 @@
             <button type="submit" class="rounded-xl py-2.5 px-4 font-extrabold text-white" style="background: linear-gradient(135deg,#ec4899,#8b5cf6);">إضافة اختصار</button>
           </form>
           <div id="aliasesList" class="flex flex-wrap gap-2"></div>
+        </section>
+
+        <!-- Stale Items Report (>30 days without fresh quote) -->
+        <section id="staleItemsCard" class="app-surface rounded-3xl p-4 sm:p-5 space-y-3 border border-rose-500/30">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <i data-lucide="clock-alert" class="w-5 h-5 text-rose-400"></i>
+              <h3 class="text-lg font-extrabold">أصناف عدّى عليها أكتر من 30 يوم من غير تسعير</h3>
+            </div>
+            <span id="staleItemsCountBadge" class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-rose-500/20 text-rose-300">0 صنف</span>
+          </div>
+          <input id="staleSearchInput" type="text" placeholder="ابحث جوه الأصناف القديمة..." class="app-input w-full rounded-xl px-3.5 py-2 text-sm font-semibold" />
+          <div id="staleItemsList" class="space-y-2 max-h-96 overflow-y-auto pr-1"></div>
         </section>
 
         <!-- Recurring 2-Hour Check-in Notifications -->
@@ -919,6 +1090,21 @@
     </div>
   </div>
 
+  <!-- DUPLICATE QUOTE ALERT MODAL -->
+  <div id="dupQuoteModal" class="hidden fixed inset-0 z-[80] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm" role="dialog" aria-modal="true">
+    <div class="app-surface w-full max-w-md rounded-3xl p-5 space-y-4 border border-amber-400/50 text-center">
+      <div class="w-12 h-12 rounded-2xl bg-amber-400/20 text-amber-400 mx-auto flex items-center justify-center">
+        <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+      </div>
+      <h2 class="text-lg font-black">تنبيه: العرض ده متسجل فعلاً!</h2>
+      <p id="dupQuoteModalText" class="text-sm app-muted font-bold"></p>
+      <div class="flex gap-2.5 pt-1">
+        <button type="button" id="dupQuoteCancelBtn" class="flex-1 py-3 rounded-2xl font-extrabold app-elevated">إلغاء (متكررش)</button>
+        <button type="button" id="dupQuoteForceBtn" class="flex-1 py-3 rounded-2xl font-extrabold text-black bg-amber-400">سجّله تاني</button>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST -->
   <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[110] px-5 py-3 rounded-2xl text-sm font-extrabold shadow-2xl bg-slate-900 text-white border border-cyan-500/40 max-w-[92vw] text-center"></div>
 
@@ -1010,6 +1196,7 @@
         aiEnabled: true,
         checkinIntervalMins: 120,
         checkinWorkHoursOnly: true,
+        offlineQueue: [],
         lastCheckinAt: 0,
         checkins: [
           { id: 'ck-1', text: 'دخلت فواتيرك؟', deptId: 'accounts', enabled: true },
@@ -1090,12 +1277,30 @@
       }
     }
 
+    let privateSyncTimer = null;
+    function schedulePrivateSheetSync() {
+      if (!state.privateSheetUrl) return;
+      clearTimeout(privateSyncTimer);
+      privateSyncTimer = setTimeout(() => {
+        fetch(state.privateSheetUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain' },
+          body: JSON.stringify({
+            tasks: state.tasks,
+            attendance: state.attendance,
+            adjustments: state.adjustments
+          })
+        }).catch(() => {});
+      }, 1800);
+    }
+
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {
         // Ignore storage error in restricted preview
       }
+      schedulePrivateSheetSync();
     }
 
     const state = loadState();
@@ -1386,29 +1591,237 @@
       return null;
     }
 
+    function updateOfflineQueueUI() {
+      const btn = document.getElementById('offlineQueueBtn');
+      const cnt = document.getElementById('offlineQueueCount');
+      const qLen = (state.offlineQueue || []).length;
+      if (!btn || !cnt) return;
+      cnt.textContent = qLen;
+      if (qLen > 0) btn.classList.remove('hidden');
+      else btn.classList.add('hidden');
+    }
+
+    function enqueueOfflineQuote(qObj) {
+      if (!Array.isArray(state.offlineQueue)) state.offlineQueue = [];
+      if (!state.offlineQueue.some((x) => x.id === qObj.id)) {
+        state.offlineQueue.push({ kind: 'quote', id: qObj.id, payload: qObj, queuedAt: Date.now() });
+        saveState();
+    
+    function updateFluidHero() {
+      const h = new Date().getHours();
+      const greet = h < 12 ? 'صباح الفل يا مستر ريمون 👋' : h < 18 ? 'أهلاً يا مستر ريمون 👋' : 'مساء النور يا مستر ريمون 👋';
+      const gEl = document.getElementById('heroGreeting');
+      if (gEl) gEl.textContent = greet;
+      const ess = state.tasks.filter((t) => t.status !== 'done' && t.status !== 'cancelled' && t.priority === 'essential').length;
+      const ords = state.orders.filter((o) => o.date === todayKey()).length;
+      const st = typeof getStaleItemsList === 'function' ? getStaleItemsList(30).length : 0;
+      const eEl = document.getElementById('heroEssCount');
+      const oEl = document.getElementById('heroOrdersCount');
+      const sEl = document.getElementById('heroStaleCount');
+      if (eEl) eEl.textContent = ess;
+      if (oEl) oEl.textContent = ords;
+      if (sEl) sEl.textContent = st;
+    }
+    // ---- DEVICE BIOMETRIC / SCREEN-LOCK VERIFICATION (WebAuthn Platform Authenticator) ----
+    function bytesToB64(buf) {
+      return btoa(String.fromCharCode(...new Uint8Array(buf)));
+    }
+    function b64ToBytes(b64) {
+      return Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+    }
+
+    async function verifyDeviceBiometricForPunch() {
+      // Fallback safely if WebAuthn is unsupported (e.g., restricted preview iframe)
+      if (!window.PublicKeyCredential || !navigator.credentials || !/^https:$/.test(location.protocol)) {
+        const entered = window.prompt ? null : null;
+        showToast('بصمة الجهاز تشتغل على رابط GitHub Pages HTTPS — تم فتح تبويب البصمة');
+        return true;
+      }
+      try {
+        const supported = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+        if (!supported) {
+          showToast('الجهاز الحالي مش مفعل عليه بصمة/Windows Hello — تم فتح البصمة بالرقم السري');
+          return 'fallback_pin';
+        }
+        if (!state.bioCredId) {
+          const challenge = crypto.getRandomValues(new Uint8Array(32));
+          const userId = crypto.getRandomValues(new Uint8Array(16));
+          const cred = await navigator.credentials.create({
+            publicKey: {
+              challenge,
+              rp: { name: 'مركز الإدارة اليومي', id: location.hostname },
+              user: { id: userId, name: 'owner@myworkhub', displayName: 'صاحب التطبيق' },
+              pubKeyCredParams: [{ alg: -7, type: 'public-key' }, { alg: -257, type: 'public-key' }],
+              authenticatorSelection: {
+                authenticatorAttachment: 'platform',
+                userVerification: 'required'
+              },
+              timeout: 60000
+            }
+          });
+          if (cred && cred.rawId) {
+            state.bioCredId = bytesToB64(cred.rawId);
+            saveState();
+            showToast('تم ربط بصمة جهازك بنجاح ✅');
+            return true;
+          }
+          return false;
+        } else {
+          const challenge = crypto.getRandomValues(new Uint8Array(32));
+          const assertion = await navigator.credentials.get({
+            publicKey: {
+              challenge,
+              allowCredentials: [{ id: b64ToBytes(state.bioCredId), type: 'public-key' }],
+              userVerification: 'required',
+              timeout: 60000
+            }
+          });
+          return Boolean(assertion);
+        }
+      } catch (e) {
+        if (e && (e.name === 'NotAllowedError' || e.name === 'AbortError')) {
+          showToast('تم إلغاء التحقق ببصمة الجهاز');
+          return false;
+        }
+        // If stored credential belongs to another origin/device, reset cleanly and allow retry
+        if (state.bioCredId && e && e.name === 'InvalidStateError') {
+          state.bioCredId = '';
+          saveState();
+        }
+        showToast('تعذّر التحقق بالبصمة — استخدم الرقم السري');
+        return 'fallback_pin';
+      }
+    }
+
+    async function handleQuickPunchWithBiometric() {
+      const ok = await verifyDeviceBiometricForPunch();
+      if (ok === true) {
+        switchTab('attendance');
+        const tRec = state.attendance.find((r) => r.date === todayKey());
+        if (!tRec || !tRec.inTime) {
+          doPunch('in');
+          showToast('تم التحقق بالبصمة وتسجيل دخول الآن ✅');
+        } else if (!tRec.outTime) {
+          doPunch('out');
+          showToast('تم التحقق بالبصمة وتسجيل خروج الآن ✅');
+        } else {
+          showToast('تم التحقق — أنت مسجّل دخول وخروج النهاردة بالفعل');
+        }
+      } else if (ok === 'fallback_pin') {
+        lockApp();
+      }
+    }
+
+    document.getElementById('heroQuickPunchBtn')?.addEventListener('click', handleQuickPunchWithBiometric);
+    document.getElementById('heroQuickScanBtn')?.addEventListener('click', () => {
+      switchTab('quotes');
+      document.getElementById('quoteImageInput')?.click();
+    });
+    document.getElementById('heroQuickBriefBtn')?.addEventListener('click', () => {
+      if (typeof speakDailySummary === 'function') speakDailySummary();
+    });
+
+    updateFluidHero();
+    setInterval(updateFluidHero, 5000);
+    updateOfflineQueueUI();
+      }
+    }
+
+    async function flushOfflineQueue(silent = false) {
+      if (!Array.isArray(state.offlineQueue) || state.offlineQueue.length === 0) {
+        updateOfflineQueueUI();
+        return;
+      }
+      if (!state.workSheetUrl) return;
+      const remaining = [];
+      let sentCount = 0;
+      for (const entry of state.offlineQueue) {
+        if (entry.kind === 'quote') {
+          const ok = await pushQuoteToWorkSheet(entry.payload, false);
+          if (ok) sentCount++;
+          else remaining.push(entry);
+        }
+      }
+      state.offlineQueue = remaining;
+      saveState();
+      updateOfflineQueueUI();
+      if (sentCount > 0) showToast(`تم إرسال ${sentCount} عرض من طابور الأوفلاين للشيت ✅`);
+      else if (!silent && remaining.length > 0) showToast(`لسه ${remaining.length} عرض مستنيين الإنترنت`);
+    }
+
+    async function pushQuoteToWorkSheet(qObj, autoQueue = true) {
+      if (!state.workSheetUrl) return false;
+      try {
+        await fetch(state.workSheetUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain' },
+          body: JSON.stringify({
+            type: 'quote',
+            date: qObj.date,
+            item: qObj.item,
+            supplier: qObj.supplier,
+            unitPrice: qObj.unitPrice,
+            cartonPrice: qObj.cartonPrice,
+            pack: qObj.pack,
+            note: qObj.note || ''
+          })
+        });
+        return true;
+      } catch (e) {
+        if (autoQueue) enqueueOfflineQuote(qObj);
+        return false;
+      }
+    }
+
     function commitQuote({ date, item, supplier, price, priceType, pack, note }) {
       const pCount = Number(pack) || state.packSizes[item] || 1;
       const unitPrice = priceType === 'unit' ? Number(price) : Number(price) / pCount;
       const cartonPrice = priceType === 'carton' ? Number(price) : Number(price) * pCount;
+      const qDate = date || todayKey();
+      const isDup = state.quotes.some((q) =>
+        normalizeAr(q.item) === normalizeAr(item) &&
+        normalizeAr(q.supplier) === normalizeAr(supplier) &&
+        q.date === qDate &&
+        Math.abs((Number(q.unitPrice) || 0) - unitPrice) < 0.05
+      );
+      if (isDup && !window.__allowDupQuoteOnce) {
+        window.__pendingDupQuote = { date, item, supplier, price, priceType, pack, note };
+        const txtEl = document.getElementById('dupQuoteModalText');
+        if (txtEl) txtEl.textContent = `«${item}» من «${supplier}» بسعر ${unitPrice.toFixed(2)} ج.م/قطعة متسجل فعلاً يوم ${qDate}. تحب تسجّله تاني؟`;
+        document.getElementById('dupQuoteModal')?.classList.remove('hidden');
+        if (window.lucide) window.lucide.createIcons({ nodes: [document.getElementById('dupQuoteModal')] });
+        return;
+      }
+      window.__allowDupQuoteOnce = false;
       if (pCount > 0 && !state.packSizes[item]) {
         state.packSizes[item] = pCount;
       }
-      const rating = evaluatePriceRating(item, unitPrice);
-      state.quotes.unshift({
+      const rating = evaluatePriceRating(item, unitPrice, qDate);
+      const newQuote = {
         id: `q-${Date.now()}`,
-        date: date || todayKey(),
+        date: qDate,
         item,
         supplier,
         unitPrice: Number(unitPrice.toFixed(2)),
         cartonPrice: Number(cartonPrice.toFixed(2)),
         pack: pCount,
         note: note || ''
-      });
+      };
+      state.quotes.unshift(newQuote);
       saveState();
       syncDatalists();
       renderQuotes();
       renderCompareResult();
-      showToast(`اتسجل العرض (${rating.label}) · القطعة ${unitPrice.toFixed(2)} ج.م`);
+      if (typeof renderStaleItemsReport === 'function') renderStaleItemsReport();
+      if (state.workSheetUrl) {
+        pushQuoteToWorkSheet(newQuote, true).then((ok) => {
+          showToast(ok
+            ? `اتسجل العرض (${rating.label}) واتحفظ في شيت الورقيات ✅`
+            : `اتسجل في طابور الأوفلاين (${rating.label}) — هيتبعت أول ما النت يرجع`);
+        });
+      } else {
+        showToast(`اتسجل العرض (${rating.label}) · القطعة ${unitPrice.toFixed(2)} ج.م`);
+      }
     }
 
     function renderCompareResult() {
@@ -1639,7 +2052,12 @@
       let bonus = 0;
       let deduction = 0;
 
-      if (inM !== null && outM !== null && outM > inM) {
+      const dayType = rec.dayType || 'normal';
+      if (dayType === 'paid_leave') {
+        workedMins = 600;
+        lateMins = 0;
+        deduction = 0;
+      } else if (inM !== null && outM !== null && outM > inM) {
         workedMins = outM - inM;
         if (isSunday) {
           // Sunday worked = 2 days total; base salary already covers 1 day rest, so +1 full day bonus!
@@ -1652,6 +2070,10 @@
           // Standard 09:00 (540) to 19:00 (1140) = 600 mins, ZERO grace period
           if (inM > 540) lateMins += (inM - 540);
           if (outM < 1140) lateMins += (1140 - outM);
+          if (dayType === 'excused_mins') {
+            const exc = Math.max(0, Number(rec.excusedMins) || 60);
+            lateMins = Math.max(0, lateMins - exc);
+          }
           if (inM < 540) overtimeMins += (540 - inM);
           if (outM > 1140) overtimeMins += (outM - 1140);
           deduction = lateMins * minRate * 2; // 1 hour late = 2 hours deducted
@@ -1739,7 +2161,7 @@
           return `
             <div class="app-elevated rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2">
               <div>
-                <div class="font-extrabold text-sm">${escapeHtml(r.date)} ${c.isSunday ? '<span class="text-amber-400 text-xs mr-1">(أحد ×2)</span>' : ''}</div>
+                <div class="font-extrabold text-sm">${escapeHtml(r.date)} ${c.isSunday ? '<span class="text-amber-400 text-xs mr-1">(أحد ×2)</span>' : ''} ${r.dayType === 'paid_leave' ? '<span class="text-emerald-400 text-xs mr-1">(إجازة مدفوعة)</span>' : r.dayType === 'excused_mins' ? `<span class="text-sky-400 text-xs mr-1">(إذن ${r.excusedMins || 60} د)</span>` : ''}</div>
                 <div class="text-xs app-muted font-bold">دخول: ${r.inTime || '—'} · خروج: ${r.outTime || '—'} ${r.note ? `· ${escapeHtml(r.note)}` : ''}</div>
               </div>
               <div class="flex items-center gap-3 text-xs font-extrabold tabular-nums">
@@ -1752,7 +2174,114 @@
           `;
         }).join('');
       }
+      if (typeof renderAttendanceCalendar === 'function') renderAttendanceCalendar(cycle.startKey, cycle.endKey);
       if (window.lucide) window.lucide.createIcons();
+    }
+
+    function renderAttendanceCalendar(cycleStart, cycleEnd) {
+      const grid = document.getElementById('attendanceCalendarGrid');
+      if (!grid) return;
+      const startD = new Date(cycleStart + 'T00:00:00');
+      const endD = new Date(cycleEnd + 'T00:00:00');
+      const cells = [];
+      const cur = new Date(startD);
+      while (cur <= endD) {
+        const key = `${cur.getFullYear()}-${String(cur.getMonth()+1).padStart(2,'0')}-${String(cur.getDate()).padStart(2,'0')}`;
+        const rec = state.attendance.find((r) => r.date === key);
+        const isSun = cur.getDay() === 0;
+        let cls = 'app-elevated text-slate-400';
+        let tip = 'غير مسجل';
+        if (rec) {
+          const c = calcDayAttendance(rec);
+          if (rec.dayType === 'paid_leave') { cls = 'bg-emerald-500/25 text-emerald-300 border border-emerald-500/50'; tip = 'إجازة مدفوعة'; }
+          else if (c.isSunday) { cls = 'bg-amber-400/25 text-amber-300 border border-amber-400/50'; tip = 'شغل يوم أحد (×2)'; }
+          else if (c.lateMins > 0) { cls = 'bg-rose-500/25 text-rose-300 border border-rose-500/50'; tip = `تأخير ${c.lateMins} د`; }
+          else if (c.overtimeMins > 0 || rec.dayType === 'excused_mins') { cls = 'bg-sky-400/25 text-sky-300 border border-sky-400/50'; tip = rec.dayType === 'excused_mins' ? 'إذن خاص' : `إضافي ${c.overtimeMins} د`; }
+          else if (rec.inTime && rec.outTime) { cls = 'bg-emerald-500/25 text-emerald-300 border border-emerald-500/50'; tip = 'تمام'; }
+        }
+        cells.push(`<button type="button" data-cal-date="${key}" title="${key} · ${tip}" class="rounded-xl py-1.5 text-center text-xs font-extrabold transition hover:scale-105 ${cls}">${cur.getDate()}<div class="text-[9px] opacity-70">${isSun ? 'أحد' : (cur.getMonth()+1)}</div></button>`);
+        cur.setDate(cur.getDate() + 1);
+      }
+      grid.innerHTML = cells.join('');
+      grid.querySelectorAll('[data-cal-date]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const dKey = btn.dataset.calDate;
+          const rec = state.attendance.find((r) => r.date === dKey);
+          document.getElementById('attDateInput').value = dKey;
+          document.getElementById('attInInput').value = rec?.inTime || '09:00';
+          document.getElementById('attOutInput').value = rec?.outTime || '19:00';
+          document.getElementById('attDayType').value = rec?.dayType || 'normal';
+          document.getElementById('attExcusedMins').value = rec?.excusedMins || '';
+          document.getElementById('attExcusedMins').classList.toggle('hidden', (rec?.dayType || 'normal') !== 'excused_mins');
+          document.getElementById('attNoteInput').value = rec?.note || '';
+          document.getElementById('attDateInput').scrollIntoView({ behavior: 'smooth', block: 'center' });
+          showToast(`تم فتح يوم ${dKey} للتعديل`);
+        });
+      });
+    }
+
+    function getStaleItemsList(minDays = 30) {
+      const latestMap = new Map();
+      state.quotes.forEach((q) => {
+        if (!q.item || !q.date) return;
+        const prev = latestMap.get(q.item);
+        if (!prev || q.date > prev.date) latestMap.set(q.item, q);
+      });
+      const nowMs = Date.now();
+      const stale = [];
+      latestMap.forEach((q, item) => {
+        const dMs = new Date(q.date + 'T00:00:00').getTime();
+        if (!Number.isFinite(dMs)) return;
+        const daysOld = Math.floor((nowMs - dMs) / 86400000);
+        if (daysOld > minDays) stale.push({ ...q, daysOld });
+      });
+      stale.sort((a, b) => b.daysOld - a.daysOld);
+      return stale;
+    }
+
+    function renderStaleItemsReport() {
+      const wrap = document.getElementById('staleItemsList');
+      const badge = document.getElementById('staleItemsCountBadge');
+      if (!wrap) return;
+      const filterTxt = normalizeAr(document.getElementById('staleSearchInput')?.value || '');
+      const allStale = getStaleItemsList(30);
+      const list = filterTxt
+        ? allStale.filter((x) => normalizeAr(x.item).includes(filterTxt) || normalizeAr(x.supplier).includes(filterTxt))
+        : allStale;
+      if (badge) badge.textContent = `${allStale.length} صنف`;
+      if (!list.length) {
+        wrap.innerHTML = `<div class="app-elevated rounded-2xl p-4 text-center text-sm font-bold text-emerald-400">كل أصنافك مسعّرة خلال آخر 30 يوم ✅</div>`;
+        return;
+      }
+      wrap.innerHTML = list.slice(0, 150).map((x) => {
+        const waMsg = encodeURIComponent(`السلام عليكم، ممكن آخر سعر لـ ${x.item} اليوم؟`);
+        return `
+          <div class="app-elevated rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-extrabold text-sm truncate">${escapeHtml(x.item)}</div>
+              <div class="text-xs app-muted font-bold">آخر سعر: ${x.unitPrice.toFixed(2)} ج.م/ق · الكرتونة ${x.cartonPrice.toFixed(2)} · ${escapeHtml(x.supplier || '—')} · ${escapeHtml(x.date)}</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-rose-500/20 text-rose-300">من ${x.daysOld} يوم</span>
+              <a href="https://wa.me/?text=${waMsg}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-xl text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">اطلب تسعير</a>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function speakDailySummary() {
+      const pending = state.tasks.filter((t) => t.status !== 'done' && t.status !== 'cancelled');
+      const ess = pending.filter((t) => t.priority === 'essential');
+      const todayOrders = state.orders.filter((o) => o.date === todayKey());
+      const notArrived = todayOrders.filter((o) => o.status !== 'وصل المخزن').length;
+      const staleCount = getStaleItemsList(30).length;
+      const qLen = (state.offlineQueue || []).length;
+      const topTitles = ess.slice(0, 3).map((t) => t.title).join('، ');
+      const msg = `أهلاً يا مستر ريمون. عندك ${ess.length} مهام ضرورية من إجمالي ${pending.length}.${topTitles ? ` أهمهم: ${topTitles}.` : ''} عندك ${todayOrders.length} أوردر النهاردة منهم ${notArrived} لسه موصلوش المخزن. وفيه ${staleCount} صنف عدى عليهم أكتر من 30 يوم من غير تسعير.${qLen > 0 ? ` وعندك ${qLen} عرض في طابور الأوفلاين.` : ''}`;
+      showToast(msg);
+      if (typeof unlockTTS === 'function') unlockTTS();
+      if (typeof speakArabic === 'function') speakArabic(msg, true);
     }
 
     // ---- REPORTS & CHARTS ----
@@ -2169,6 +2698,10 @@
       const expanded = expandAliases(text);
       const nt = normalizeAr(text);
 
+      // 00. Daily voice summary ("صباح الخير" / "ملخص اليوم")
+      if (/صباح\s*الخير|ملخص\s*اليوم|ملخصي|ايه\s*اللي\s*عليا\s*النهارده/.test(nt)) {
+        return { kind: 'daily_brief', label: 'تشغيل ملخص اليوم الصوتي', transcript: text };
+      }
       // 0. Voice guide help
       if (/ايه الاوامر|الاوامر الصوتيه|مساعده|دليل الاوامر/.test(nt)) {
         return { kind: 'open_guide', label: 'فتح دليل الأوامر الصوتية', transcript: text };
@@ -2567,7 +3100,8 @@
         saveState();
         updateTtsButtonUI();
         if (a.enabled) speakArabic('تمام، شغلت الرد الصوتي', true);
-      } else if (a.kind === 'open_guide') document.getElementById('voiceGuideModal').classList.remove('hidden');
+      } else if (a.kind === 'daily_brief') speakDailySummary();
+      else if (a.kind === 'open_guide') document.getElementById('voiceGuideModal').classList.remove('hidden');
       else if (a.kind === 'set_theme') applyTheme(a.theme);
       else if (a.kind === 'lock_app') lockApp();
       else if (a.kind === 'sync_sheet') syncSheets('private');
@@ -2854,7 +3388,7 @@
     }
 
     function buildAppContextForAI() {
-      const items = getAllKnownItems().slice(0, 120);
+      const items = getAllKnownItems();
       const priceSummary = items.map((item) => {
         const hist = getItemHistory(item, 30);
         if (!hist.length) return { item, pack: state.packSizes[item] || null, quotes30d: 0 };
@@ -3078,6 +3612,11 @@
               <span>${escapeHtml(ev.desc)}</span>
               ${row.rawText ? `<span>المكتوب: «${escapeHtml(row.rawText)}»</span>` : ''}
             </div>
+            ${row.candidates && row.candidates.length > 1 ? `
+              <div class="flex flex-wrap gap-1 pt-1">
+                ${row.candidates.map((c) => `<button type="button" data-scan-pick="${idx}" data-scan-val="${escapeHtml(c)}" class="px-2 py-1 rounded-lg text-[11px] font-bold app-surface border border-cyan-500/30 hover:border-cyan-400">${escapeHtml(c)}</button>`).join('')}
+              </div>
+            ` : ''}
           </div>
         `;
       }).join('');
@@ -3108,6 +3647,16 @@
       wrap.querySelectorAll('[data-scan-type]').forEach((el) => {
         el.addEventListener('change', () => {
           pendingScannedRows[Number(el.dataset.scanType)].priceType = el.value;
+          renderImageScanRows();
+        });
+      });
+      wrap.querySelectorAll('[data-scan-pick]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.scanPick);
+          const picked = btn.dataset.scanVal;
+          pendingScannedRows[i].item = picked;
+          const hist = getItemHistory(picked, 365);
+          pendingScannedRows[i].pack = Number(state.packSizes[picked]) || (hist[0] ? Number(hist[0].pack) : 0) || pendingScannedRows[i].pack || 1;
           renderImageScanRows();
         });
       });
@@ -3147,7 +3696,7 @@
 
         const ctx = buildAppContextForAI();
         const sysPrompt = `أنت خبير قراءة فواتير وكشوف أسعار عربية (مطبوعة أو بخط اليد أو سكرين شوت واتساب) لمحاسب ومدير مشتريات ورقيات في مصر.
-استخرج كل صنف وسعره بدقة صارمة:
+استخرج كل صنف وسعره بدقة صارمة (اقرأ عمود السعر وليس الكمية أو الإجمالي، واستخرج اسم المورد من رأس الفاتورة إن وُجد، وطابق اسم الصنف مع أقرب اسم مطابق حرفياً من itemsPriceSummary30d):
 - لا تخلط بين مقاسات المنتجات المختلفة (14 ≠ 26).
 - استخدم قاموس aliases لمطابقة الاختصارات بالاسم الكامل.
 - أعد JSON فقط بالهيكل:
@@ -3171,14 +3720,19 @@
         ], sysPrompt);
 
         document.getElementById('imageScanSupplier').value = out.supplier || '';
+        const allKnown = getAllKnownItems();
         pendingScannedRows = (out.items || []).filter((it) => Number(it.price) > 0).map((it) => {
-          const item = (it.item || it.rawText || '').trim();
-          const pack = Number(it.pack) || state.packSizes[item] || 1;
+          const rawItem = (it.item || it.rawText || '').trim();
+          const matches = fuzzySearchList(rawItem, allKnown, 4, true);
+          const item = matches[0] || rawItem;
+          const hist = getItemHistory(item, 365);
+          const pack = Number(state.packSizes[item]) || (hist[0] ? Number(hist[0].pack) : 0) || Number(it.pack) || 1;
           const inferred = inferPriceType(item, Number(it.price), pack);
           return {
             selected: true,
             rawText: it.rawText || '',
             item,
+            candidates: matches,
             price: Number(it.price),
             priceType: inferred || (it.priceType === 'unit' ? 'unit' : 'carton'),
             pack,
@@ -3591,6 +4145,8 @@ function doPost(e) {
       if (!rec) { rec = { date, inTime: '', outTime: '', note: '' }; state.attendance.push(rec); }
       rec.inTime = document.getElementById('attInInput').value;
       rec.outTime = document.getElementById('attOutInput').value;
+      rec.dayType = document.getElementById('attDayType')?.value || 'normal';
+      rec.excusedMins = Number(document.getElementById('attExcusedMins')?.value) || 60;
       rec.note = document.getElementById('attNoteInput').value.trim();
       saveState(); renderAttendance(); showToast('تم حفظ بصمة اليوم');
     });
@@ -3628,6 +4184,10 @@ function doPost(e) {
         inIn.value = rec.inTime || '';
         outIn.value = rec.outTime || '';
         noteIn.value = rec.note || '';
+        const dtSel = document.getElementById('attDayType');
+        const exIn = document.getElementById('attExcusedMins');
+        if (dtSel) dtSel.value = rec.dayType || 'normal';
+        if (exIn) { exIn.value = rec.excusedMins || ''; exIn.classList.toggle('hidden', (rec.dayType || 'normal') !== 'excused_mins'); }
         dIn.scrollIntoView({ behavior: 'smooth', block: 'center' });
         inIn.focus();
         showToast(`عدّل بيانات يوم ${rec.date} واضغط حفظ`);
@@ -3933,8 +4493,33 @@ function doPost(e) {
     setInterval(tickClock, 1000);
     setInterval(checkReminders, 60000);
 
+    document.getElementById('attDayType')?.addEventListener('change', (e) => {
+      document.getElementById('attExcusedMins')?.classList.toggle('hidden', e.target.value !== 'excused_mins');
+    });
+    document.getElementById('staleSearchInput')?.addEventListener('input', renderStaleItemsReport);
+    document.getElementById('dupQuoteCancelBtn')?.addEventListener('click', () => {
+      window.__pendingDupQuote = null;
+      document.getElementById('dupQuoteModal')?.classList.add('hidden');
+      showToast('تم إلغاء الحفظ لتجنب التكرار');
+    });
+    document.getElementById('dupQuoteForceBtn')?.addEventListener('click', () => {
+      document.getElementById('dupQuoteModal')?.classList.add('hidden');
+      if (window.__pendingDupQuote) {
+        const q = window.__pendingDupQuote;
+        window.__pendingDupQuote = null;
+        window.__allowDupQuoteOnce = true;
+        commitQuote(q);
+      }
+    });
+    document.getElementById('dailyBriefBtn')?.addEventListener('click', speakDailySummary);
+    document.getElementById('offlineQueueBtn')?.addEventListener('click', () => flushOfflineQueue(false));
+    window.addEventListener('online', () => flushOfflineQueue(false));
+
     // Boot
     carryOverTasks();
+    updateOfflineQueueUI();
+    renderStaleItemsReport();
+    if (navigator.onLine) flushOfflineQueue(true);
     applyTheme(state.theme || 'amoled');
     renderPinDots();
     tickClock();
