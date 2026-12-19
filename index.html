@@ -4884,8 +4884,66 @@ function doPost(e) {
       return Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
     }
 
+    // ---- NATIVE CAPACITOR ANDROID BIOMETRIC BRIDGE (BiometricPrompt) ----
+    function getNativeBioPlugin() {
+      try {
+        const cap = window.Capacitor;
+        if (!cap || !cap.Plugins) return null;
+        return cap.Plugins.BiometricAuthNative || cap.Plugins.BiometricAuth || null;
+      } catch (e) { return null; }
+    }
+    function isNativeCapacitorApp() {
+      try {
+        return Boolean(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+      } catch (e) { return false; }
+    }
+    async function runNativeBiometricAuth(reasonText) {
+      const plugin = getNativeBioPlugin();
+      if (!plugin) return 'unavailable';
+      const opts = {
+        reason: reasonText || 'تأكيد الهوية للدخول إلى التطبيق',
+        cancelTitle: 'إلغاء',
+        allowDeviceCredential: true,
+        androidTitle: 'مركز الإدارة اليومي',
+        androidSubtitle: reasonText || 'استخدم بصمة الجهاز أو قفل الشاشة',
+        androidBiometryStrength: 1
+      };
+      try {
+        if (typeof plugin.authenticate === 'function') {
+          await plugin.authenticate(opts);
+          return true;
+        }
+        if (typeof plugin.internalAuthenticate === 'function') {
+          await plugin.internalAuthenticate(opts);
+          return true;
+        }
+        return 'unavailable';
+      } catch (e) {
+        const code = String((e && (e.code || e.message)) || '');
+        if (/cancel/i.test(code)) return false;
+        if (/notAvailable|noHardware|notEnrolled|biometryNotEnrolled/i.test(code)) return 'fallback_pin';
+        return 'fallback_pin';
+      }
+    }
+
     async function verifyDeviceBiometricForPunch() {
       const errEl = document.getElementById('bioLockError');
+      if (isNativeCapacitorApp()) {
+        const nativeRes = await runNativeBiometricAuth('تأكيد الهوية ببصمة الموبايل');
+        if (nativeRes === true) return true;
+        if (nativeRes === false) {
+          const msg = 'تم إلغاء البصمة — اضغط تاني أو استخدم الرقم السري.';
+          showToast(msg);
+          if (errEl) errEl.textContent = msg;
+          return false;
+        }
+        if (nativeRes === 'fallback_pin') {
+          const msg = 'البصمة غير مفعّلة على الموبايل — استخدم الرقم السري.';
+          showToast(msg);
+          if (errEl) errEl.textContent = msg;
+          return 'fallback_pin';
+        }
+      }
       if (!window.PublicKeyCredential || !navigator.credentials) {
         const msg = 'المتصفح الحالي لا يدعم البصمة — استخدم الرقم السري الاحتياطي.';
         showToast(msg);
@@ -5012,6 +5070,24 @@ function doPost(e) {
     async function unlockWithDeviceBiometric() {
       const errEl = document.getElementById('bioLockError');
       if (errEl) errEl.textContent = '';
+      if (isNativeCapacitorApp() && getNativeBioPlugin()) {
+        const nativeRes = await runNativeBiometricAuth('افتح مركز الإدارة اليومي بالبصمة');
+        if (nativeRes === true) {
+          unlockApp();
+          if (typeof speakArabic === 'function') speakArabic('أهلاً يا مستر ريمون');
+          return;
+        }
+        if (nativeRes === false) {
+          if (errEl) errEl.textContent = 'تم إلغاء البصمة — اضغط تاني أو استخدم الرقم السري.';
+          return;
+        }
+        if (nativeRes === 'fallback_pin') {
+          if (errEl) errEl.textContent = 'البصمة غير مفعّلة على الجهاز — استخدم الرقم السري الاحتياطي.';
+          document.getElementById('bioUnlockPanel')?.classList.add('hidden');
+          document.getElementById('pinFallbackPanel')?.classList.remove('hidden');
+          return;
+        }
+      }
       if (!window.PublicKeyCredential || !navigator.credentials || !/^https:$/.test(location.protocol)) {
         if (errEl) errEl.textContent = 'بصمة الجهاز / الويندوز تشتغل على رابط GitHub Pages (HTTPS). يمكنك استخدام الرقم السري الاحتياطي.';
         document.getElementById('bioUnlockPanel')?.classList.add('hidden');
