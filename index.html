@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-theme="amoled">
+<html lang="ar" dir="rtl" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <meta name="theme-color" content="#000000" />
+  <meta name="theme-color" content="#f6f4f0" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="مركز الإدارة" />
@@ -242,39 +242,334 @@
       box-shadow: 0 0 0 6px rgba(16,185,129,0.14), 0 10px 28px rgba(139,92,246,0.32) !important;
     }
 
+    /* === CONCEPT #2 — DAYLIGHT ORGANIC VOICE-FIRST HUB (100% FIDELITY) === */
+    [data-theme="light"] {
+      --bg-page: #f6f4f0;
+      --bg-surface: #ffffff;
+      --bg-elevated: #fbfaf8;
+      --bg-input: #f3f1ec;
+      --border: rgba(20, 20, 26, 0.06);
+      --text-main: #14141a;
+      --text-muted: #5c606d;
+      --text-soft: #858997;
+      --shadow-card: 0 10px 28px rgba(20, 20, 26, 0.055), 0 2px 6px rgba(20, 20, 26, 0.025);
+      --accent-glow: 0 10px 26px rgba(34, 197, 158, 0.22);
+      --nav-bg: rgba(255, 255, 255, 0.96);
+      --ambient-bg:
+        radial-gradient(ellipse 70% 42% at 15% 0%, rgba(255, 224, 204, 0.38), transparent 65%),
+        radial-gradient(ellipse 65% 42% at 88% 8%, rgba(224, 214, 255, 0.38), transparent 68%),
+        radial-gradient(ellipse 65% 40% at 50% 98%, rgba(206, 245, 236, 0.38), transparent 72%);
+    }
+    html, body { font-size: 17px; }
+    [data-theme="light"] .app-surface {
+      border-radius: 28px !important;
+      border: 1px solid rgba(20, 20, 26, 0.045);
+      box-shadow: 0 10px 30px rgba(20, 20, 26, 0.055), 0 1px 4px rgba(20, 20, 26, 0.02);
+    }
+    .c2-hero {
+      position: relative;
+      overflow: hidden;
+      border-radius: 30px;
+      padding: 20px 20px 18px;
+      background:
+        radial-gradient(circle at 88% 18%, #ffe7d4 0%, transparent 56%),
+        radial-gradient(circle at 12% 28%, #efe7ff 0%, transparent 58%),
+        radial-gradient(circle at 75% 95%, #d6f5ec 0%, transparent 62%),
+        linear-gradient(135deg, #fff4eb 0%, #f5efff 50%, #e4f8f2 100%);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 14px 36px rgba(20, 20, 26, 0.065), inset 0 1px 0 rgba(255,255,255,0.95);
+      color: #14141a;
+    }
+    [data-theme="amoled"] .c2-hero, [data-theme="dark"] .c2-hero {
+      background:
+        radial-gradient(circle at 88% 18%, rgba(251,146,60,0.22) 0%, transparent 56%),
+        radial-gradient(circle at 12% 28%, rgba(167,139,250,0.24) 0%, transparent 58%),
+        radial-gradient(circle at 75% 95%, rgba(16,185,129,0.22) 0%, transparent 62%),
+        var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+    }
+    .c2-avatar {
+      position: relative;
+      width: 58px;
+      height: 58px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ffffff 0%, #edf4ff 100%);
+      border: 3px solid rgba(255,255,255,0.95);
+      box-shadow: 0 8px 20px rgba(20,20,26,0.10);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #1e293b;
+      flex-shrink: 0;
+    }
+    .c2-avatar-dot {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 15px;
+      height: 15px;
+      border-radius: 999px;
+      background: #24c39a;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 0 10px rgba(36,195,154,0.55);
+    }
+    .c2-stat-pill {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: rgba(255,255,255,0.92);
+      border: 1px solid rgba(255,255,255,0.95);
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-weight: 800;
+      font-size: 15px;
+      color: #14141a;
+      box-shadow: 0 6px 18px rgba(20,20,26,0.05);
+    }
+    [data-theme="amoled"] .c2-stat-pill, [data-theme="dark"] .c2-stat-pill {
+      background: rgba(255,255,255,0.08);
+      border-color: var(--border);
+      color: var(--text-main);
+    }
+    .c2-progress-box {
+      background: rgba(255,255,255,0.92);
+      border: 1px solid rgba(255,255,255,0.95);
+      border-radius: 20px;
+      padding: 11px 16px;
+      box-shadow: 0 6px 18px rgba(20,20,26,0.045);
+    }
+    [data-theme="amoled"] .c2-progress-box, [data-theme="dark"] .c2-progress-box {
+      background: rgba(255,255,255,0.07);
+      border-color: var(--border);
+    }
+    .c2-progress-track {
+      height: 8px;
+      border-radius: 999px;
+      background: #e9ecea;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    [data-theme="amoled"] .c2-progress-track, [data-theme="dark"] .c2-progress-track {
+      background: rgba(255,255,255,0.14);
+    }
+    .c2-progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #24c39a 0%, #5ee3c4 100%);
+      transition: width 0.4s ease;
+    }
+    .c2-punch-shell {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      background: #ffffff;
+      border-radius: 999px;
+      padding: 8px;
+      box-shadow: 0 12px 30px rgba(20, 20, 26, 0.065), 0 2px 6px rgba(20,20,26,0.025);
+      border: 1px solid rgba(20,20,26,0.04);
+    }
+    [data-theme="amoled"] .c2-punch-shell, [data-theme="dark"] .c2-punch-shell {
+      background: var(--bg-surface);
+      border-color: var(--border);
+    }
+    .c2-punch-in {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 999px;
+      padding: 13px 12px;
+      font-weight: 900;
+      font-size: 16px;
+      color: #ffffff;
+      background: linear-gradient(135deg, #169f84 0%, #32c9ab 100%);
+      box-shadow: 0 8px 20px rgba(22,159,132,0.32);
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .c2-punch-out {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 999px;
+      padding: 13px 12px;
+      font-weight: 900;
+      font-size: 16px;
+      color: #ffffff;
+      background: linear-gradient(135deg, #eb6952 0%, #d94638 100%);
+      box-shadow: 0 8px 20px rgba(217,70,56,0.30);
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .c2-punch-in:active, .c2-punch-out:active { transform: scale(0.97); }
+    .c2-card {
+      background: #ffffff;
+      border-radius: 26px;
+      padding: 16px 18px;
+      box-shadow: 0 10px 28px rgba(20, 20, 26, 0.055), 0 1px 4px rgba(20,20,26,0.02);
+      border: 1px solid rgba(20,20,26,0.04);
+      color: #14141a;
+    }
+    [data-theme="amoled"] .c2-card, [data-theme="dark"] .c2-card {
+      background: var(--bg-surface);
+      border-color: var(--border);
+      color: var(--text-main);
+    }
+    .c2-chip {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 12.5px;
+      font-weight: 800;
+      background: #f0f2f5;
+      color: #3f4451;
+    }
+    [data-theme="amoled"] .c2-chip, [data-theme="dark"] .c2-chip {
+      background: rgba(255,255,255,0.10);
+      color: var(--text-main);
+    }
+    /* Giant Iridescent AI Voice Orb (Concept #2) */
+    .c2-mic-orb {
+      width: 96px !important;
+      height: 96px !important;
+      border-radius: 999px !important;
+      border: 3px solid rgba(255,255,255,0.92) !important;
+      background:
+        radial-gradient(circle at 30% 22%, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.0) 42%),
+        radial-gradient(circle at 28% 72%, #9fe9d8 0%, transparent 56%),
+        radial-gradient(circle at 75% 28%, #a6d5ff 0%, transparent 58%),
+        radial-gradient(circle at 72% 76%, #ffc1b0 0%, transparent 56%),
+        linear-gradient(135deg, #8ee5d4 0%, #9ac7ff 40%, #c6afff 72%, #ffbda8 100%) !important;
+      box-shadow:
+        0 0 0 7px rgba(198,175,255,0.20),
+        0 18px 40px rgba(138,122,215,0.34),
+        inset 0 2px 8px rgba(255,255,255,0.85) !important;
+      overflow: visible !important;
+    }
+    .c2-mic-orb.listening {
+      background: linear-gradient(135deg, #ff5d5d 0%, #f472b6 50%, #a78bfa 100%) !important;
+      animation: micPulse 1.15s ease-in-out infinite !important;
+    }
+    .c2-mic-waves {
+      position: absolute;
+      width: 310px;
+      height: 112px;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: -1;
+      opacity: 0.9;
+    }
+    .c2-mic-sparkle {
+      position: absolute;
+      top: -6px;
+      left: -6px;
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ffffff 0%, #fff6e0 100%);
+      border: 2px solid #fff;
+      box-shadow: 0 8px 20px rgba(217,168,78,0.32);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 3;
+    }
+    .c2-mic-label {
+      position: absolute;
+      bottom: -14px;
+      left: 50%;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      padding: 4px 15px;
+      border-radius: 999px;
+      background: #ffffff;
+      color: #14141a;
+      font-size: 13px;
+      font-weight: 900;
+      box-shadow: 0 8px 20px rgba(20,20,26,0.12);
+      border: 1px solid rgba(20,20,26,0.05);
+      z-index: 4;
+    }
+    @media (max-width: 1023px) {
+      .bottom-nav {
+        background: rgba(255,255,255,0.97) !important;
+        border-radius: 999px !important;
+        left: 12px !important;
+        right: 12px !important;
+        bottom: 10px !important;
+        padding: 9px 10px !important;
+        border: 1px solid rgba(20,20,26,0.05) !important;
+        box-shadow: 0 14px 36px rgba(20,20,26,0.10) !important;
+      }
+      [data-theme="amoled"] .bottom-nav, [data-theme="dark"] .bottom-nav {
+        background: var(--nav-bg) !important;
+        border-color: var(--border) !important;
+      }
+      #globalMicBtn {
+        bottom: 84px !important;
+      }
+      .mnav-btn {
+        font-size: 12px !important;
+        font-weight: 800 !important;
+      }
+    }
+    /* === END CONCEPT #2 === */
   </style>
 </head>
 <body class="min-h-screen">
 
-  <!-- PIN LOCK SCREEN -->
-  <div id="lockScreen" class="fixed inset-0 z-[100] flex items-center justify-center p-4" style="background: var(--bg-page);">
-    <div class="app-surface w-full max-w-sm rounded-3xl p-6 text-center">
-      <div class="w-16 h-16 rounded-2xl mx-auto mb-3 flex items-center justify-center text-white" style="background: linear-gradient(135deg,#06b6d4,#8b5cf6);">
-        <i data-lucide="shield-check" class="w-8 h-8"></i>
+  <!-- BIOMETRIC-FIRST LOCK SCREEN (PIN Fallback) -->
+  <div id="lockScreen" class="fixed inset-0 z-[100] flex items-center justify-center p-4" style="background: var(--ambient-bg), var(--bg-page);">
+    <div class="app-surface w-full max-w-sm rounded-3xl p-6 text-center space-y-4">
+      <div class="w-20 h-20 rounded-full mx-auto flex items-center justify-center text-white shadow-lg" style="background: linear-gradient(135deg,#169f84,#32c9ab);">
+        <i data-lucide="fingerprint" class="w-10 h-10"></i>
       </div>
-      <h1 class="text-2xl font-black mb-1">مركز الإدارة اليومي</h1>
-      <p class="app-muted text-sm mb-5">ادخل الرقم السري لفتح التطبيق</p>
+      <div>
+        <h1 class="text-2xl font-black mb-1">مركز الإدارة اليومي</h1>
+        <p id="bioLockHint" class="app-muted text-sm font-bold">افتح التطبيق ببصمة الجهاز أو بصمة الويندوز</p>
+      </div>
 
-      <div id="pinDots" class="flex items-center justify-center gap-2.5 mb-2"></div>
-      <p id="pinError" class="text-red-400 text-sm font-bold min-h-[22px] mb-3"></p>
-
-      <div class="grid grid-cols-3 gap-2.5 mb-4" dir="ltr">
-        <button type="button" data-pin="1" class="app-elevated rounded-2xl h-14 text-2xl font-extrabold hover:border-cyan-400 transition">1</button>
-        <button type="button" data-pin="2" class="app-elevated rounded-2xl h-14 text-2xl font-extrabold hover:border-cyan-400 transition">2</button>
-        <button type="button" data-pin="3" class="app-elevated rounded-2xl h-14 text-2xl font-extrabold hover:border-cyan-400 transition">3</button>
-        <button type="button" data-pin="4" class="app-elevated rounded-2xl h-14 text-2xl font-extrabold hover:border-cyan-400 transition">4</button>
-        <button type="button" data-pin="5" class="app-elevated rounded-2xl h-14 text-2xl font-extrabold hover:border-cyan-400 transition">5</button>
-        <button type="button" data-pin="6" class="app-elevated rounded-2xl h-14 text-2xl font-extrabold hover:border-cyan-400 transition">6</button>
-        <button type="button" data-pin="7" class="app-elevated rounded-2xl h-14 text-2xl font-extrabold hover:border-cyan-400 transition">7</button>
-        <button type="button" data-pin="8" class="app-elevated rounded-2xl h-14 text-2xl font-extrabold hover:border-cyan-400 transition">8</button>
-        <button type="button" data-pin="9" class="app-elevated rounded-2xl h-14 text-2xl font-extrabold hover:border-cyan-400 transition">9</button>
-        <button type="button" id="pinClearBtn" class="app-elevated rounded-2xl h-14 text-sm font-bold text-amber-400 hover:border-amber-400 transition">مسح</button>
-        <button type="button" data-pin="0" class="app-elevated rounded-2xl h-14 text-2xl font-extrabold hover:border-cyan-400 transition">0</button>
-        <button type="button" id="pinBackBtn" class="app-elevated rounded-2xl h-14 flex items-center justify-center text-rose-400 hover:border-rose-400 transition" aria-label="حذف رقم">
-          <i data-lucide="delete" class="w-6 h-6"></i>
+      <!-- Biometric Primary Panel -->
+      <div id="bioUnlockPanel" class="space-y-3 pt-1">
+        <button type="button" id="bioUnlockBtn" class="w-full py-4 rounded-full font-black text-lg text-white flex items-center justify-center gap-2.5 shadow-lg transition active:scale-95" style="background: linear-gradient(135deg,#169f84 0%,#32c9ab 100%); box-shadow: 0 10px 26px rgba(22,159,132,0.32);">
+          <i data-lucide="fingerprint" class="w-6 h-6"></i>
+          <span>فتح بالبصمة الآن</span>
+        </button>
+        <p id="bioLockError" class="text-rose-500 text-sm font-bold min-h-[20px]"></p>
+        <button type="button" id="showPinFallbackBtn" class="w-full py-2.5 rounded-full text-sm font-bold app-muted border hover:opacity-80 transition" style="border-color: var(--border);">
+          الدخول بالرقم السري (احتياطي)
         </button>
       </div>
-      <p class="app-soft text-xs">تقدر تكتب الأرقام من الكيبورد مباشرة أو تضغط الأزرار</p>
+
+      <!-- PIN Fallback Panel (Hidden by Default) -->
+      <div id="pinFallbackPanel" class="hidden space-y-3">
+        <div id="pinDots" class="flex items-center justify-center gap-2.5"></div>
+        <p id="pinError" class="text-red-400 text-sm font-bold min-h-[22px]"></p>
+
+        <div class="grid grid-cols-3 gap-2.5" dir="ltr">
+          <button type="button" data-pin="1" class="app-elevated rounded-2xl h-14 text-2xl font-extrabold hover:border-cyan-400 transition">1</button>
+          <button type="button" data-pin="2" class="app-elevated rounded-2xl h-14 text-2xl font-extrabold hover:border-cyan-400 transition">2</button>
+          <button type="button" data-pin="3" class="app-elevated rounded-2xl h-14 text-2xl font-extrabold hover:border-cyan-400 transition">3</button>
+          <button type="button" data-pin="4" class="app-elevated rounded-2xl h-14 text-2xl font-extrabold hover:border-cyan-400 transition">4</button>
+          <button type="button" data-pin="5" class="app-elevated rounded-2xl h-14 text-2xl font-extrabold hover:border-cyan-400 transition">5</button>
+          <button type="button" data-pin="6" class="app-elevated rounded-2xl h-14 text-2xl font-extrabold hover:border-cyan-400 transition">6</button>
+          <button type="button" data-pin="7" class="app-elevated rounded-2xl h-14 text-2xl font-extrabold hover:border-cyan-400 transition">7</button>
+          <button type="button" data-pin="8" class="app-elevated rounded-2xl h-14 text-2xl font-extrabold hover:border-cyan-400 transition">8</button>
+          <button type="button" data-pin="9" class="app-elevated rounded-2xl h-14 text-2xl font-extrabold hover:border-cyan-400 transition">9</button>
+          <button type="button" id="pinClearBtn" class="app-elevated rounded-2xl h-14 text-sm font-bold text-amber-400 hover:border-amber-400 transition">مسح</button>
+          <button type="button" data-pin="0" class="app-elevated rounded-2xl h-14 text-2xl font-extrabold hover:border-cyan-400 transition">0</button>
+          <button type="button" id="pinBackBtn" class="app-elevated rounded-2xl h-14 flex items-center justify-center text-rose-400 hover:border-rose-400 transition" aria-label="حذف رقم">
+            <i data-lucide="delete" class="w-6 h-6"></i>
+          </button>
+        </div>
+        <button type="button" id="backToBioBtn" class="w-full py-2.5 rounded-full text-sm font-bold text-emerald-600 border hover:opacity-80 transition" style="border-color: rgba(22,159,132,0.35);">
+          الرجوع للفتح بالبصمة
+        </button>
+      </div>
     </div>
   </div>
 
@@ -332,7 +627,7 @@
     </aside>
 
     <!-- CONTENT AREA -->
-    <div class="flex-1 min-w-0 pb-32 lg:pb-14">
+    <div class="flex-1 min-w-0 pb-52 lg:pb-16">
       <!-- Top Bar -->
       <header class="app-header-pill sticky top-2 z-30 px-4 sm:px-6 py-3 flex items-center justify-between gap-3" style="background: var(--nav-bg); backdrop-filter: blur(18px);">
         <div class="min-w-0">
@@ -383,36 +678,107 @@
 
       <!-- TAB 1: TASKS -->
       <main id="tab-tasks" class="tab-panel p-4 sm:p-6 max-w-6xl mx-auto space-y-5 fade-in">
-        <!-- Modern Flowing Wave Hero Card -->
-        <section id="fluidHeroCard" class="fluid-hero">
-          <svg viewBox="0 0 800 180" preserveAspectRatio="none" class="pointer-events-none absolute inset-0 w-full h-full opacity-35" aria-hidden="true">
-            <defs>
-              <linearGradient id="heroWaveGrad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#06b6d4" />
-                <stop offset="50%" stop-color="#8b5cf6" />
-                <stop offset="100%" stop-color="#ec4899" />
-              </linearGradient>
-            </defs>
-            <path d="M0,115 C140,165 260,55 420,105 C580,155 680,75 800,98 L800,180 L0,180 Z" fill="url(#heroWaveGrad)" opacity="0.45"></path>
-            <path d="M0,132 C180,82 320,162 500,108 C650,62 730,122 800,90" fill="none" stroke="url(#heroWaveGrad)" stroke-width="3.5" stroke-linecap="round"></path>
-          </svg>
-          <div class="relative z-10 flex flex-wrap items-center justify-between gap-4">
-            <div class="space-y-1">
-              <div id="heroGreeting" class="text-2xl sm:text-3xl font-black tracking-tight">أهلاً يا مستر ريمون 👋</div>
-              <div class="text-xs sm:text-sm app-muted font-bold">لوحتك الانسيابية اليوم — المهام، الأسعار، الأوردرات، والبصمة</div>
+        <!-- Concept #2: Soft Pastel Welcome Hero Card -->
+        <section id="fluidHeroCard" class="c2-hero space-y-3.5">
+          <div class="flex items-center justify-between gap-3">
+            <div class="space-y-0.5 min-w-0">
+              <div id="heroGreeting" class="text-[26px] sm:text-3xl font-black leading-tight tracking-tight">أهلاً، مستر ريمون! 👋</div>
+              <div class="text-[15px] font-semibold opacity-75">يومك مليء بالنشاط والإنتاجية</div>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="fluid-pill flex items-center gap-1.5"><i data-lucide="zap" class="w-3.5 h-3.5 text-cyan-400"></i><span id="heroEssCount">0</span> ضرورية</span>
-              <span class="fluid-pill flex items-center gap-1.5"><i data-lucide="shopping-bag" class="w-3.5 h-3.5 text-amber-400"></i><span id="heroOrdersCount">0</span> أوردرات اليوم</span>
-              <span class="fluid-pill flex items-center gap-1.5"><i data-lucide="clock-alert" class="w-3.5 h-3.5 text-rose-400"></i><span id="heroStaleCount">0</span> أصناف قديمة</span>
+            <div class="c2-avatar" aria-hidden="true">
+              <i data-lucide="user" class="w-7 h-7"></i>
+              <span class="c2-avatar-dot"></span>
             </div>
           </div>
-          <div class="relative z-10 flex flex-wrap items-center gap-2 mt-4">
-            <button type="button" id="heroQuickPunchBtn" class="fluid-pill flex items-center gap-1.5 text-emerald-400 border-emerald-500/30"><i data-lucide="fingerprint" class="w-4 h-4"></i>بصمة سريعة</button>
-            <button type="button" id="heroQuickScanBtn" class="fluid-pill flex items-center gap-1.5 text-pink-400 border-pink-500/30"><i data-lucide="camera" class="w-4 h-4"></i>قراءة صورة</button>
-            <button type="button" id="heroQuickBriefBtn" class="fluid-pill flex items-center gap-1.5 text-purple-400 border-purple-500/30"><i data-lucide="sparkles" class="w-4 h-4"></i>ملخص بالصوت</button>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="c2-stat-pill">
+              <span class="w-3 h-3 rounded-full shrink-0" style="background:#24c39a;"></span>
+              <span><span id="heroEssCount">0</span> مهام متبقية</span>
+            </div>
+            <div class="c2-stat-pill">
+              <span class="w-3 h-3 rounded-full shrink-0" style="background:#ff9356;"></span>
+              <span><span id="heroOrdersCount">0</span> أوردرات جارية</span>
+            </div>
+          </div>
+
+          <div class="c2-progress-box">
+            <div class="flex items-center justify-between text-[15px] font-extrabold">
+              <span id="heroProgressLabel">اكتمال مهام اليوم: 0%</span>
+              <span class="text-xs font-bold opacity-65"><span id="heroStaleCount">0</span> أصناف قديمة</span>
+            </div>
+            <div class="c2-progress-track">
+              <div id="heroProgressFill" class="c2-progress-fill" style="width:0%;"></div>
+            </div>
           </div>
         </section>
+
+        <!-- Concept #2: Dual Pill Fingerprint Punch Bar -->
+        <section class="c2-punch-shell" aria-label="تسجيل الحضور والانصراف">
+          <button type="button" id="heroQuickPunchBtn" class="c2-punch-in">
+            <i data-lucide="fingerprint" class="w-6 h-6"></i>
+            <span>تسجيل حضور</span>
+          </button>
+          <button type="button" id="heroQuickPunchOutBtn" class="c2-punch-out">
+            <i data-lucide="fingerprint" class="w-6 h-6"></i>
+            <span>تسجيل انصراف</span>
+          </button>
+        </section>
+
+        <!-- Concept #2: Core Task Card -->
+        <section class="c2-card space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-[18px] font-black">المهام الأساسية</h2>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="heroQuickScanBtn" class="c2-chip gap-1 hover:opacity-80">
+                <i data-lucide="camera" class="w-3.5 h-3.5"></i>صورة
+              </button>
+              <button type="button" id="heroQuickBriefBtn" class="c2-chip gap-1 hover:opacity-80">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>ملخص
+              </button>
+            </div>
+          </div>
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-6 h-6 rounded-full flex items-center justify-center shrink-0" style="background:#e6f9f4;color:#169f84;">
+                <i data-lucide="check" class="w-4 h-4"></i>
+              </span>
+              <span id="heroTopTaskTitle" class="font-bold text-[15.5px] truncate">مراجعة تسليمات المخزون</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span id="heroTopTaskTime" class="c2-chip">اليوم</span>
+              <span id="heroTopTaskPri" class="c2-chip">عاجل</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Concept #2: 2-Column Highlight Cards -->
+        <section class="grid grid-cols-2 gap-3">
+          <div class="c2-card flex flex-col justify-between min-h-[126px]">
+            <div class="text-[16px] font-black">الأوردرات اليوم</div>
+            <div class="flex items-end justify-between gap-2 mt-2">
+              <span id="heroOrdersBig" class="text-[36px] font-black leading-none">0</span>
+              <span id="heroOrdersBadge" class="c2-chip">نشط</span>
+            </div>
+          </div>
+          <div class="c2-card flex flex-col justify-between min-h-[126px]">
+            <div class="text-[16px] font-black">أداء اليوم</div>
+            <div class="flex items-end justify-between gap-2 mt-2">
+              <span id="heroPerfBadge" class="c2-chip">ممتاز</span>
+              <svg viewBox="0 0 92 42" class="w-24 h-10 shrink-0" aria-hidden="true">
+                <defs>
+                  <linearGradient id="c2SparkGrad" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#ff9356" />
+                    <stop offset="50%" stop-color="#9e7eff" />
+                    <stop offset="100%" stop-color="#24c39a" />
+                  </linearGradient>
+                </defs>
+                <path d="M2,34 C16,14 26,38 42,20 C56,6 68,32 90,8" fill="none" stroke="url(#c2SparkGrad)" stroke-width="3.5" stroke-linecap="round" />
+              </svg>
+            </div>
+          </div>
+        </section>
+
         <!-- Quick Add Task -->
         <section class="app-surface rounded-3xl p-4 sm:p-5">
           <form id="quickTaskForm" class="space-y-3" novalidate>
@@ -897,15 +1263,42 @@
     </div>
   </div>
 
-  <!-- FLOATING CENTRAL MIC BUTTON (Always Accessible) -->
+  <!-- FLOATING CENTRAL GIANT AI MIC ORB (Concept #2) -->
   <button
     id="globalMicBtn"
     type="button"
-    title="أمر صوتي شامل"
-    aria-label="أمر صوتي شامل"
-    class="hidden fixed bottom-20 lg:bottom-7 left-1/2 -translate-x-1/2 lg:left-8 lg:translate-x-0 z-40 mic-fab w-16 h-16 rounded-full text-white flex items-center justify-center transition active:scale-95"
+    title="تحدّث الآن — أمر صوتي شامل بالذكاء الاصطناعي"
+    aria-label="تحدّث الآن"
+    class="hidden fixed bottom-20 lg:bottom-8 left-1/2 -translate-x-1/2 lg:left-8 lg:translate-x-0 z-40 mic-fab c2-mic-orb text-white flex items-center justify-center transition active:scale-95"
   >
-    <i data-lucide="mic" class="w-8 h-8"></i>
+    <svg class="c2-mic-waves" viewBox="0 0 320 112" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="c2WaveL" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#c4b5fd" stop-opacity="0" />
+          <stop offset="55%" stop-color="#93c5fd" stop-opacity="0.55" />
+          <stop offset="100%" stop-color="#6ee7b7" stop-opacity="0.7" />
+        </linearGradient>
+        <linearGradient id="c2WaveR" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#fbcfe8" stop-opacity="0.7" />
+          <stop offset="50%" stop-color="#fdba74" stop-opacity="0.5" />
+          <stop offset="100%" stop-color="#fda4af" stop-opacity="0" />
+        </linearGradient>
+      </defs>
+      <path d="M6 56 Q44 26 84 56 T160 56" stroke="url(#c2WaveL)" stroke-width="2" />
+      <path d="M10 56 Q48 14 88 56 T160 56" stroke="url(#c2WaveL)" stroke-width="1.5" opacity="0.65" />
+      <path d="M10 56 Q48 98 88 56 T160 56" stroke="url(#c2WaveL)" stroke-width="1.5" opacity="0.65" />
+      <path d="M160 56 Q200 26 238 56 T314 56" stroke="url(#c2WaveR)" stroke-width="2" />
+      <path d="M160 56 Q200 14 238 56 T310 56" stroke="url(#c2WaveR)" stroke-width="1.5" opacity="0.65" />
+      <path d="M160 56 Q200 98 238 56 T310 56" stroke="url(#c2WaveR)" stroke-width="1.5" opacity="0.65" />
+    </svg>
+    <span class="c2-mic-sparkle" aria-hidden="true">
+      <svg viewBox="0 0 24 24" class="w-5 h-5">
+        <path d="M12 2.5L14.2 8.8L20.5 11L14.2 13.2L12 19.5L9.8 13.2L3.5 11L9.8 8.8L12 2.5Z" fill="#f5b041" />
+        <path d="M18.5 3.5L19.4 5.8L21.7 6.7L19.4 7.6L18.5 9.9L17.6 7.6L15.3 6.7L17.6 5.8L18.5 3.5Z" fill="#f7dc6f" />
+      </svg>
+    </span>
+    <i data-lucide="mic" class="w-11 h-11 drop-shadow"></i>
+    <span class="c2-mic-label">تحدّث الآن</span>
   </button>
 
   <!-- MOBILE BOTTOM NAV -->
@@ -916,7 +1309,7 @@
     <button type="button" data-tab="quotes" class="mnav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[11px] font-bold">
       <i data-lucide="badge-dollar-sign" class="w-5 h-5"></i><span>الأسعار</span>
     </button>
-    <div class="w-14 shrink-0"></div>
+
     <button type="button" data-tab="orders" class="mnav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[11px] font-bold">
       <i data-lucide="shopping-cart" class="w-5 h-5"></i><span>أوردرات</span>
     </button>
@@ -1184,7 +1577,7 @@
       const y1 = offsetDay(today, -1);
       const y3 = offsetDay(today, -3);
       return {
-        theme: 'amoled',
+        theme: 'light',
         pin: '25102026',
         salary: 12400,
         searchWindowDays: 25,
@@ -1607,123 +2000,7 @@
         state.offlineQueue.push({ kind: 'quote', id: qObj.id, payload: qObj, queuedAt: Date.now() });
         saveState();
     
-    function updateFluidHero() {
-      const h = new Date().getHours();
-      const greet = h < 12 ? 'صباح الفل يا مستر ريمون 👋' : h < 18 ? 'أهلاً يا مستر ريمون 👋' : 'مساء النور يا مستر ريمون 👋';
-      const gEl = document.getElementById('heroGreeting');
-      if (gEl) gEl.textContent = greet;
-      const ess = state.tasks.filter((t) => t.status !== 'done' && t.status !== 'cancelled' && t.priority === 'essential').length;
-      const ords = state.orders.filter((o) => o.date === todayKey()).length;
-      const st = typeof getStaleItemsList === 'function' ? getStaleItemsList(30).length : 0;
-      const eEl = document.getElementById('heroEssCount');
-      const oEl = document.getElementById('heroOrdersCount');
-      const sEl = document.getElementById('heroStaleCount');
-      if (eEl) eEl.textContent = ess;
-      if (oEl) oEl.textContent = ords;
-      if (sEl) sEl.textContent = st;
-    }
-    // ---- DEVICE BIOMETRIC / SCREEN-LOCK VERIFICATION (WebAuthn Platform Authenticator) ----
-    function bytesToB64(buf) {
-      return btoa(String.fromCharCode(...new Uint8Array(buf)));
-    }
-    function b64ToBytes(b64) {
-      return Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
-    }
-
-    async function verifyDeviceBiometricForPunch() {
-      // Fallback safely if WebAuthn is unsupported (e.g., restricted preview iframe)
-      if (!window.PublicKeyCredential || !navigator.credentials || !/^https:$/.test(location.protocol)) {
-        const entered = window.prompt ? null : null;
-        showToast('بصمة الجهاز تشتغل على رابط GitHub Pages HTTPS — تم فتح تبويب البصمة');
-        return true;
-      }
-      try {
-        const supported = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
-        if (!supported) {
-          showToast('الجهاز الحالي مش مفعل عليه بصمة/Windows Hello — تم فتح البصمة بالرقم السري');
-          return 'fallback_pin';
-        }
-        if (!state.bioCredId) {
-          const challenge = crypto.getRandomValues(new Uint8Array(32));
-          const userId = crypto.getRandomValues(new Uint8Array(16));
-          const cred = await navigator.credentials.create({
-            publicKey: {
-              challenge,
-              rp: { name: 'مركز الإدارة اليومي', id: location.hostname },
-              user: { id: userId, name: 'owner@myworkhub', displayName: 'صاحب التطبيق' },
-              pubKeyCredParams: [{ alg: -7, type: 'public-key' }, { alg: -257, type: 'public-key' }],
-              authenticatorSelection: {
-                authenticatorAttachment: 'platform',
-                userVerification: 'required'
-              },
-              timeout: 60000
-            }
-          });
-          if (cred && cred.rawId) {
-            state.bioCredId = bytesToB64(cred.rawId);
-            saveState();
-            showToast('تم ربط بصمة جهازك بنجاح ✅');
-            return true;
-          }
-          return false;
-        } else {
-          const challenge = crypto.getRandomValues(new Uint8Array(32));
-          const assertion = await navigator.credentials.get({
-            publicKey: {
-              challenge,
-              allowCredentials: [{ id: b64ToBytes(state.bioCredId), type: 'public-key' }],
-              userVerification: 'required',
-              timeout: 60000
-            }
-          });
-          return Boolean(assertion);
-        }
-      } catch (e) {
-        if (e && (e.name === 'NotAllowedError' || e.name === 'AbortError')) {
-          showToast('تم إلغاء التحقق ببصمة الجهاز');
-          return false;
-        }
-        // If stored credential belongs to another origin/device, reset cleanly and allow retry
-        if (state.bioCredId && e && e.name === 'InvalidStateError') {
-          state.bioCredId = '';
-          saveState();
-        }
-        showToast('تعذّر التحقق بالبصمة — استخدم الرقم السري');
-        return 'fallback_pin';
-      }
-    }
-
-    async function handleQuickPunchWithBiometric() {
-      const ok = await verifyDeviceBiometricForPunch();
-      if (ok === true) {
-        switchTab('attendance');
-        const tRec = state.attendance.find((r) => r.date === todayKey());
-        if (!tRec || !tRec.inTime) {
-          doPunch('in');
-          showToast('تم التحقق بالبصمة وتسجيل دخول الآن ✅');
-        } else if (!tRec.outTime) {
-          doPunch('out');
-          showToast('تم التحقق بالبصمة وتسجيل خروج الآن ✅');
-        } else {
-          showToast('تم التحقق — أنت مسجّل دخول وخروج النهاردة بالفعل');
-        }
-      } else if (ok === 'fallback_pin') {
-        lockApp();
-      }
-    }
-
-    document.getElementById('heroQuickPunchBtn')?.addEventListener('click', handleQuickPunchWithBiometric);
-    document.getElementById('heroQuickScanBtn')?.addEventListener('click', () => {
-      switchTab('quotes');
-      document.getElementById('quoteImageInput')?.click();
-    });
-    document.getElementById('heroQuickBriefBtn')?.addEventListener('click', () => {
-      if (typeof speakDailySummary === 'function') speakDailySummary();
-    });
-
-    updateFluidHero();
-    setInterval(updateFluidHero, 5000);
-    updateOfflineQueueUI();
+        updateOfflineQueueUI();
       }
     }
 
@@ -3268,10 +3545,17 @@
       if (!('speechSynthesis' in window)) return;
       try {
         window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(String(text));
-        utter.lang = 'ar-EG';
         const v = getBestArabicVoice();
-        if (v) utter.voice = v;
+        if (!v) {
+          if (!window.__warnedNoArabicVoice) {
+            window.__warnedNoArabicVoice = true;
+            showToast('المتصفح ده مفيهوش صوت عربي — افتح في Edge أو الموبايل لسماع الرد العربي');
+          }
+          return;
+        }
+        const utter = new SpeechSynthesisUtterance(String(text));
+        utter.lang = v.lang || 'ar-EG';
+        utter.voice = v;
         utter.rate = 1.02;
         utter.pitch = 1.0;
         window.speechSynthesis.speak(utter);
@@ -4515,12 +4799,217 @@ function doPost(e) {
     document.getElementById('offlineQueueBtn')?.addEventListener('click', () => flushOfflineQueue(false));
     window.addEventListener('online', () => flushOfflineQueue(false));
 
+
+    function updateFluidHero() {
+      const gEl = document.getElementById('heroGreeting');
+      if (gEl) gEl.textContent = 'أهلاً، مستر ريمون! 👋';
+      const activeTasks = state.tasks.filter((t) => t.status !== 'done' && t.status !== 'cancelled');
+      const doneTasks = state.tasks.filter((t) => t.status === 'done');
+      const totalTasks = activeTasks.length + doneTasks.length;
+      const pct = totalTasks ? Math.round((doneTasks.length / totalTasks) * 100) : 0;
+      const ords = state.orders.filter((o) => o.date === todayKey()).length;
+      const st = typeof getStaleItemsList === 'function' ? getStaleItemsList(30).length : 0;
+      const eEl = document.getElementById('heroEssCount');
+      const oEl = document.getElementById('heroOrdersCount');
+      const sEl = document.getElementById('heroStaleCount');
+      const pLbl = document.getElementById('heroProgressLabel');
+      const pFill = document.getElementById('heroProgressFill');
+      const bigOrd = document.getElementById('heroOrdersBig');
+      const ordBadge = document.getElementById('heroOrdersBadge');
+      const perfBadge = document.getElementById('heroPerfBadge');
+      if (eEl) eEl.textContent = activeTasks.length;
+      if (oEl) oEl.textContent = ords;
+      if (sEl) sEl.textContent = st;
+      if (pLbl) pLbl.textContent = `اكتمال مهام اليوم: ${pct}%`;
+      if (pFill) pFill.style.width = `${pct}%`;
+      if (bigOrd) bigOrd.textContent = ords;
+      if (ordBadge) ordBadge.textContent = ords > 0 ? 'جارٍ اليوم' : 'لا يوجد';
+      if (perfBadge) perfBadge.textContent = pct >= 70 ? 'ممتاز' : pct >= 40 ? 'جيد' : 'ابدأ يومك';
+
+      const topTask = activeTasks.find((t) => t.priority === 'essential') || activeTasks[0];
+      const tTitle = document.getElementById('heroTopTaskTitle');
+      const tTime = document.getElementById('heroTopTaskTime');
+      const tPri = document.getElementById('heroTopTaskPri');
+      if (topTask) {
+        if (tTitle) tTitle.textContent = topTask.title;
+        if (tTime) tTime.textContent = topTask.dueTime || 'اليوم';
+        if (tPri) tPri.textContent = topTask.priority === 'essential' ? 'عاجل' : 'عادي';
+      } else {
+        if (tTitle) tTitle.textContent = 'كل مهام اليوم مكتملة 🎉';
+        if (tTime) tTime.textContent = 'أحسنت';
+        if (tPri) tPri.textContent = 'تم';
+      }
+    }
+    // ---- DEVICE BIOMETRIC / SCREEN-LOCK VERIFICATION (WebAuthn Platform Authenticator) ----
+    function bytesToB64(buf) {
+      return btoa(String.fromCharCode(...new Uint8Array(buf)));
+    }
+    function b64ToBytes(b64) {
+      return Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+    }
+
+    async function verifyDeviceBiometricForPunch() {
+      // Fallback safely if WebAuthn is unsupported (e.g., restricted preview iframe)
+      if (!window.PublicKeyCredential || !navigator.credentials || !/^https:$/.test(location.protocol)) {
+        const entered = window.prompt ? null : null;
+        showToast('بصمة الجهاز تشتغل على رابط GitHub Pages HTTPS — تم فتح تبويب البصمة');
+        return true;
+      }
+      try {
+        const supported = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+        if (!supported) {
+          showToast('الجهاز الحالي مش مفعل عليه بصمة/Windows Hello — تم فتح البصمة بالرقم السري');
+          return 'fallback_pin';
+        }
+        if (!state.bioCredId) {
+          const challenge = crypto.getRandomValues(new Uint8Array(32));
+          const userId = crypto.getRandomValues(new Uint8Array(16));
+          const cred = await navigator.credentials.create({
+            publicKey: {
+              challenge,
+              rp: { name: 'مركز الإدارة اليومي', id: location.hostname },
+              user: { id: userId, name: 'owner@myworkhub', displayName: 'صاحب التطبيق' },
+              pubKeyCredParams: [{ alg: -7, type: 'public-key' }, { alg: -257, type: 'public-key' }],
+              authenticatorSelection: {
+                authenticatorAttachment: 'platform',
+                userVerification: 'required'
+              },
+              timeout: 60000
+            }
+          });
+          if (cred && cred.rawId) {
+            state.bioCredId = bytesToB64(cred.rawId);
+            saveState();
+            showToast('تم ربط بصمة جهازك بنجاح ✅');
+            return true;
+          }
+          return false;
+        } else {
+          const challenge = crypto.getRandomValues(new Uint8Array(32));
+          const assertion = await navigator.credentials.get({
+            publicKey: {
+              challenge,
+              allowCredentials: [{ id: b64ToBytes(state.bioCredId), type: 'public-key' }],
+              userVerification: 'required',
+              timeout: 60000
+            }
+          });
+          return Boolean(assertion);
+        }
+      } catch (e) {
+        if (e && (e.name === 'NotAllowedError' || e.name === 'AbortError')) {
+          showToast('تم إلغاء التحقق ببصمة الجهاز');
+          return false;
+        }
+        // If stored credential belongs to another origin/device, reset cleanly and allow retry
+        if (state.bioCredId && e && e.name === 'InvalidStateError') {
+          state.bioCredId = '';
+          saveState();
+        }
+        showToast('تعذّر التحقق بالبصمة — استخدم الرقم السري');
+        return 'fallback_pin';
+      }
+    }
+
+    async function handleQuickPunchWithBiometric(forcedDir) {
+      showToast('جاري التحقق من بصمة الجهاز...');
+      const ok = await verifyDeviceBiometricForPunch();
+      if (ok === true) {
+        if (forcedDir === 'in' || forcedDir === 'out') {
+          doPunch(forcedDir);
+          showToast(forcedDir === 'in' ? 'تم التحقق بالبصمة وتسجيل حضور ✅' : 'تم التحقق بالبصمة وتسجيل انصراف ✅');
+          if (typeof updateFluidHero === 'function') updateFluidHero();
+          return;
+        }
+        const tRec = state.attendance.find((r) => r.date === todayKey());
+        if (!tRec || !tRec.inTime) {
+          doPunch('in');
+          showToast('تم التحقق بالبصمة وتسجيل حضور الآن ✅');
+        } else if (!tRec.outTime) {
+          doPunch('out');
+          showToast('تم التحقق بالبصمة وتسجيل انصراف الآن ✅');
+        } else {
+          showToast('تم التحقق — أنت مسجّل دخول وخروج النهاردة بالفعل');
+        }
+        if (typeof updateFluidHero === 'function') updateFluidHero();
+      } else if (ok === 'fallback_pin') {
+        lockApp();
+      }
+    }
+
+    document.getElementById('heroQuickPunchBtn')?.addEventListener('click', () => handleQuickPunchWithBiometric('in'));
+    document.getElementById('heroQuickPunchOutBtn')?.addEventListener('click', () => handleQuickPunchWithBiometric('out'));
+    document.getElementById('heroQuickScanBtn')?.addEventListener('click', () => {
+      switchTab('quotes');
+      document.getElementById('quoteImageInput')?.click();
+    });
+    document.getElementById('heroQuickBriefBtn')?.addEventListener('click', () => {
+      if (typeof speakDailySummary === 'function') speakDailySummary();
+    });
+
+    updateFluidHero();
+    setInterval(updateFluidHero, 5000);
+
+
+    // ---- BIOMETRIC-FIRST APP UNLOCK (Phone Fingerprint / Face ID / Windows Hello) ----
+    async function unlockWithDeviceBiometric() {
+      const errEl = document.getElementById('bioLockError');
+      if (errEl) errEl.textContent = '';
+      if (!window.PublicKeyCredential || !navigator.credentials || !/^https:$/.test(location.protocol)) {
+        if (errEl) errEl.textContent = 'بصمة الجهاز / الويندوز تشتغل على رابط GitHub Pages (HTTPS). يمكنك استخدام الرقم السري الاحتياطي.';
+        document.getElementById('bioUnlockPanel')?.classList.add('hidden');
+        document.getElementById('pinFallbackPanel')?.classList.remove('hidden');
+        return;
+      }
+      try {
+        const supported = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+        if (!supported) {
+          if (errEl) errEl.textContent = 'الجهاز الحالي غير مفعل عليه بصمة أو Windows Hello — استخدم الرقم السري.';
+          document.getElementById('bioUnlockPanel')?.classList.add('hidden');
+          document.getElementById('pinFallbackPanel')?.classList.remove('hidden');
+          return;
+        }
+        const ok = await verifyDeviceBiometricForPunch();
+        if (ok === true) {
+          unlockApp();
+          if (typeof speakArabic === 'function') speakArabic('أهلاً يا مستر ريمون');
+        } else if (ok === 'fallback_pin') {
+          document.getElementById('bioUnlockPanel')?.classList.add('hidden');
+          document.getElementById('pinFallbackPanel')?.classList.remove('hidden');
+        } else if (errEl) {
+          errEl.textContent = 'تم إلغاء التحقق — اضغط تاني أو استخدم الرقم السري.';
+        }
+      } catch (e) {
+        if (errEl) errEl.textContent = 'تعذّر التحقق بالبصمة — جرّب تاني أو استخدم الرقم السري.';
+      }
+    }
+
+    document.getElementById('bioUnlockBtn')?.addEventListener('click', unlockWithDeviceBiometric);
+    document.getElementById('showPinFallbackBtn')?.addEventListener('click', () => {
+      document.getElementById('bioUnlockPanel')?.classList.add('hidden');
+      document.getElementById('pinFallbackPanel')?.classList.remove('hidden');
+    });
+    document.getElementById('backToBioBtn')?.addEventListener('click', () => {
+      document.getElementById('pinFallbackPanel')?.classList.add('hidden');
+      document.getElementById('bioUnlockPanel')?.classList.remove('hidden');
+    });
+
+    // When locking app, reset lock screen back to Biometric-first view
+    const _origLockAppForBio = lockApp;
+    lockApp = function () {
+      _origLockAppForBio();
+      document.getElementById('pinFallbackPanel')?.classList.add('hidden');
+      document.getElementById('bioUnlockPanel')?.classList.remove('hidden');
+      const errEl = document.getElementById('bioLockError');
+      if (errEl) errEl.textContent = '';
+    };
+
     // Boot
     carryOverTasks();
     updateOfflineQueueUI();
     renderStaleItemsReport();
     if (navigator.onLine) flushOfflineQueue(true);
-    applyTheme(state.theme || 'amoled');
+    applyTheme(state.theme || 'light');
     renderPinDots();
     tickClock();
     if (window.lucide) window.lucide.createIcons();
