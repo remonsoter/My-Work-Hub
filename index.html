@@ -3035,7 +3035,7 @@
       if (/نسخه\s*احتياطيه|صدر\s*نسخه/.test(nt)) {
         return { kind: 'export_backup', label: 'تصدير نسخة احتياطية JSON', transcript: text };
       }
-      if (/^افتح\s+/.test(nt) || /^روح\s+/.test(nt)) {
+      if (/^(?:افتح|روح|هاتلي|هات|وريني|اعرض|وديني)\s+/.test(nt) || /احصائيه|تقرير\s+/.test(nt)) {
         if (/مهام|تاسك/.test(nt)) return { kind: 'nav', tab: 'tasks', label: 'فتح تبويب المهام', transcript: text };
         if (/اسعار|عروض|سعر/.test(nt)) return { kind: 'nav', tab: 'quotes', label: 'فتح تبويب عروض الأسعار', transcript: text };
         if (/اوردر|طلبات/.test(nt)) return { kind: 'nav', tab: 'orders', label: 'فتح تبويب أوردرات اليوم', transcript: text };
@@ -3251,8 +3251,22 @@
       `;
     }
 
+    const INSTANT_VOICE_KINDS = new Set([
+      'nav', 'open_guide', 'daily_brief', 'salary_info', 'orders_total',
+      'filter_tasks', 'eval_price', 'compare_item', 'punch_in', 'punch_out',
+      'set_theme', 'set_tts', 'sync_sheet', 'export_backup', 'lock_app'
+    ]);
+
     function openVoicePreview(parsed) {
       pendingVoiceAction = parsed;
+      if (parsed && INSTANT_VOICE_KINDS.has(parsed.kind)) {
+        const spoken = buildVoiceSpokenReply(parsed);
+        executeVoiceConfirm();
+        if (spoken && !['daily_brief', 'salary_info', 'orders_total'].includes(parsed.kind)) {
+          speakArabic(spoken);
+        }
+        return;
+      }
       document.getElementById('voiceTranscriptPreview').textContent = `سمعت: «${parsed.transcript}»`;
       const body = document.getElementById('voiceModalBody');
 
@@ -4231,38 +4245,41 @@ function doGet() {
   var orders = [];
   var oSh = ss.getSheetByName('أوردرات اليوم');
   if (oSh) {
+    var b1 = oSh.getRange('B1').getValue();
+    var sheetOrderDate = '';
+    if (b1 instanceof Date) {
+      sheetOrderDate = Utilities.formatDate(b1, Session.getScriptTimeZone(), 'yyyy-MM-dd');
+    } else {
+      var rawB1 = String(b1 || '').trim();
+      var mIso = rawB1.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
+      var mDmy = rawB1.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);
+      if (mIso) sheetOrderDate = mIso[1] + '-' + ('0' + mIso[2]).slice(-2) + '-' + ('0' + mIso[3]).slice(-2);
+      else if (mDmy) sheetOrderDate = mDmy[3] + '-' + ('0' + mDmy[2]).slice(-2) + '-' + ('0' + mDmy[1]).slice(-2);
+      else sheetOrderDate = rawB1.slice(0, 10);
+    }
+    if (!sheetOrderDate) sheetOrderDate = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
     var oVals = oSh.getDataRange().getValues();
-    for (var or = oVals.length - 1; or >= 1 && orders.length < 500; or--) {
+    for (var or = 1; or < oVals.length; or++) {
       var oRow = oVals[or];
-      var odVal = oRow[0];
-      var oDate = '';
-      if (odVal instanceof Date) {
-        oDate = Utilities.formatDate(odVal, Session.getScriptTimeZone(), 'yyyy-MM-dd');
-      } else {
-        var rawD = String(odVal || '').trim();
-        var mIso = rawD.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
-        var mDmy = rawD.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);
-        if (mIso) oDate = mIso[1] + '-' + ('0' + mIso[2]).slice(-2) + '-' + ('0' + mIso[3]).slice(-2);
-        else if (mDmy) oDate = mDmy[3] + '-' + ('0' + mDmy[2]).slice(-2) + '-' + ('0' + mDmy[1]).slice(-2);
-        else oDate = rawD.slice(0, 10);
-      }
-      var oSup = String(oRow[1] || '').trim();
-      var oItem = String(oRow[2] || '').trim();
-      var oQty = Number(oRow[3]) || 0;
-      var oPrice = Number(oRow[4]) || 0;
+      var oSup = String(oRow[0] || '').trim();
+      var oItem = String(oRow[1] || '').trim();
+      var oQty = Number(oRow[2]) || 0;
+      var oPrice = Number(oRow[3]) || 0;
       var oDel = String(oRow[5] || '').trim();
-      if (oDate && (oSup || oItem)) {
-        orders.push({
-          id: 'gs-o-' + or,
-          date: oDate,
-          supplier: oSup || 'غير محدد',
-          item: oItem || 'صنف غير محدد',
-          qty: oQty || 1,
-          price: oPrice,
-          delivery: oDel,
-          status: 'مسودة'
-        });
-      }
+      if (!oSup || !oItem) continue;
+      if (oSup === 'المورد' || oItem === 'الصنف' || oSup.indexOf('اختر التاريخ') !== -1) continue;
+      if (oItem.indexOf('إجمالي') !== -1 || oItem.indexOf('اجمالي') !== -1) continue;
+      if (oQty <= 0 && oPrice <= 0) continue;
+      orders.push({
+        id: 'gs-o-' + sheetOrderDate + '-' + or,
+        date: sheetOrderDate,
+        supplier: oSup,
+        item: oItem,
+        qty: oQty || 1,
+        price: oPrice,
+        delivery: oDel,
+        status: 'مسودة'
+      });
     }
   }
   return ContentService.createTextOutput(JSON.stringify({
@@ -4613,9 +4630,8 @@ function doPost(e) {
           }
           let pulledOrdersCount = 0;
           if (Array.isArray(data.orders) && data.orders.length) {
-            const localOnly = (state.orders || []).filter((o) => !String(o.id || '').startsWith('gs-o-'));
-            const seen = new Set(data.orders.map((o) => `${o.date}|${o.supplier}|${o.item}|${o.qty}|${o.price}`));
-            const keepLocal = localOnly.filter((o) => !seen.has(`${o.date}|${o.supplier}|${o.item}|${o.qty}|${o.price}`));
+            const pulledDates = new Set(data.orders.map((o) => o.date));
+            const keepLocal = (state.orders || []).filter((o) => !String(o.id || '').startsWith('gs-o-') && !pulledDates.has(o.date));
             state.orders = [...data.orders, ...keepLocal];
             pulledOrdersCount = data.orders.length;
           }
