@@ -3044,19 +3044,28 @@
       }
 
       // 3. Attendance & Salary
-      if (/بصم\s*دخول|سجل\s*دخول|انا\s*جيت/.test(nt)) {
+      if (/بصم\s*(?:دخول|حضور)|سجل\s*(?:دخول|حضور)|انا\s*جيت|ابصم\s*(?:دخول|حضور)/.test(nt)) {
         const t = extractEgyptianTime(text);
         if (t && /الساعه|ساعه|\d/.test(text)) {
           return { kind: 'manual_punch', type: 'in', time: t, date: /امبارح/.test(nt) ? offsetDay(todayKey(), -1) : todayKey(), transcript: text };
         }
-        return { kind: 'punch_in', label: 'تسجيل بصمة دخول الآن', transcript: text };
+        return { kind: 'punch_in', label: 'تسجيل بصمة حضور (دخول) الآن', transcript: text };
       }
-      if (/بصم\s*خروج|سجل\s*خروج|انا\s*ماشي|انا\s*مروح/.test(nt)) {
+      if (/بصم\s*(?:خروج|انصراف)|سجل\s*(?:خروج|انصراف)|انا\s*ماشي|انا\s*مروح|ابصم\s*(?:خروج|انصراف)/.test(nt)) {
         const t = extractEgyptianTime(text);
         if (t && /الساعه|ساعه|\d/.test(text)) {
           return { kind: 'manual_punch', type: 'out', time: t, date: /امبارح/.test(nt) ? offsetDay(todayKey(), -1) : todayKey(), transcript: text };
         }
-        return { kind: 'punch_out', label: 'تسجيل بصمة خروج الآن', transcript: text };
+        return { kind: 'punch_out', label: 'تسجيل بصمة انصراف (خروج) الآن', transcript: text };
+      }
+      if (/عاوز\s*ابصم|عايز\s*ابصم|هبصم|محتاج\s*ابصم|اعمل\s*بصم|سجل\s*بصم|ابصم|بصملي|بصمني/.test(nt)) {
+        const tRec = (state.attendance || []).find((r) => r.date === todayKey());
+        if (!tRec || !tRec.inTime) {
+          return { kind: 'punch_in', label: 'تسجيل بصمة حضور (دخول) الآن', transcript: text };
+        } else if (!tRec.outTime) {
+          return { kind: 'punch_out', label: 'تسجيل بصمة انصراف (خروج) الآن', transcript: text };
+        }
+        return { kind: 'nav', tab: 'attendance', label: 'عرض البصمة (مسجّل حضور وانصراف اليوم بالفعل)', transcript: text };
       }
       if (/(?:سجل|ضيف)?\s*(سلفه|مكافاه|بونص|خصم)\s+.*?(\d+)/.test(nt)) {
         const m = nt.match(/(سلفه|مكافاه|بونص|خصم)\s+.*?(\d+(?:\.\d+)?)/);
@@ -4189,8 +4198,8 @@ function doGet() {
   var qSh = ss.getSheetByName('عروض');
   if (qSh) {
     var qVals = qSh.getDataRange().getValues();
-    var start = Math.max(1, qVals.length - 500);
-    for (var r = qVals.length - 1; r >= start; r--) {
+    var qLimit = 2000;
+    for (var r = qVals.length - 1; r >= 1 && quotes.length < qLimit; r--) {
       var row = qVals[r];
       var dVal = row[0];
       var dateStr = '';
@@ -4219,13 +4228,51 @@ function doGet() {
       }
     }
   }
+  var orders = [];
+  var oSh = ss.getSheetByName('أوردرات اليوم');
+  if (oSh) {
+    var oVals = oSh.getDataRange().getValues();
+    for (var or = oVals.length - 1; or >= 1 && orders.length < 500; or--) {
+      var oRow = oVals[or];
+      var odVal = oRow[0];
+      var oDate = '';
+      if (odVal instanceof Date) {
+        oDate = Utilities.formatDate(odVal, Session.getScriptTimeZone(), 'yyyy-MM-dd');
+      } else {
+        var rawD = String(odVal || '').trim();
+        var mIso = rawD.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
+        var mDmy = rawD.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);
+        if (mIso) oDate = mIso[1] + '-' + ('0' + mIso[2]).slice(-2) + '-' + ('0' + mIso[3]).slice(-2);
+        else if (mDmy) oDate = mDmy[3] + '-' + ('0' + mDmy[2]).slice(-2) + '-' + ('0' + mDmy[1]).slice(-2);
+        else oDate = rawD.slice(0, 10);
+      }
+      var oSup = String(oRow[1] || '').trim();
+      var oItem = String(oRow[2] || '').trim();
+      var oQty = Number(oRow[3]) || 0;
+      var oPrice = Number(oRow[4]) || 0;
+      var oDel = String(oRow[5] || '').trim();
+      if (oDate && (oSup || oItem)) {
+        orders.push({
+          id: 'gs-o-' + or,
+          date: oDate,
+          supplier: oSup || 'غير محدد',
+          item: oItem || 'صنف غير محدد',
+          qty: oQty || 1,
+          price: oPrice,
+          delivery: oDel,
+          status: 'مسودة'
+        });
+      }
+    }
+  }
   return ContentService.createTextOutput(JSON.stringify({
     status: 'connected',
     searchWindowDays: searchDays,
     suppliers: suppliers,
     items: items,
     packSizes: packSizes,
-    quotes: quotes
+    quotes: quotes,
+    orders: orders
   })).setMimeType(ContentService.MimeType.JSON);
 }
 function doPost(e) {
@@ -4564,13 +4611,23 @@ function doPost(e) {
           if (Array.isArray(data.quotes) && data.quotes.length) {
             state.quotes = data.quotes;
           }
+          let pulledOrdersCount = 0;
+          if (Array.isArray(data.orders) && data.orders.length) {
+            const localOnly = (state.orders || []).filter((o) => !String(o.id || '').startsWith('gs-o-'));
+            const seen = new Set(data.orders.map((o) => `${o.date}|${o.supplier}|${o.item}|${o.qty}|${o.price}`));
+            const keepLocal = localOnly.filter((o) => !seen.has(`${o.date}|${o.supplier}|${o.item}|${o.qty}|${o.price}`));
+            state.orders = [...data.orders, ...keepLocal];
+            pulledOrdersCount = data.orders.length;
+          }
           saveState();
           syncDatalists();
           renderQuotes();
+          renderOrders();
           renderCompareResult();
           renderCharts();
+          if (typeof updateFluidHero === 'function') updateFluidHero();
           const itemCount = Object.keys(state.packSizes || {}).length;
-          showToast(`تم سحب ${itemCount} صنف و ${state.quotes.length} عرض سعر من شيت الورقيات`);
+          showToast(`تم سحب ${itemCount} صنف و ${state.quotes.length} عرض سعر و ${pulledOrdersCount} أوردر من الشيت`);
         } else {
           await fetch(url, {
             method: 'POST',
