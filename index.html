@@ -5089,9 +5089,17 @@ function doPost(e) {
         }
       }
       if (!window.PublicKeyCredential || !navigator.credentials || !/^https:$/.test(location.protocol)) {
-        if (errEl) errEl.textContent = 'بصمة الجهاز / الويندوز تشتغل على رابط GitHub Pages (HTTPS). يمكنك استخدام الرقم السري الاحتياطي.';
-        document.getElementById('bioUnlockPanel')?.classList.add('hidden');
-        document.getElementById('pinFallbackPanel')?.classList.remove('hidden');
+        const cap = window.Capacitor;
+        const isNative = Boolean(cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform());
+        const hasPlugin = Boolean(getNativeBioPlugin());
+        let diag = 'بصمة المتصفح غير مدعومة هنا — يمكنك استخدام الرقم السري الاحتياطي.';
+        if (isNative && !hasPlugin) {
+          diag = 'نسخة الـ APK الحالية لا تحتوي على إضافة البصمة — نزّل وثبّت آخر APK من تبويب Actions على GitHub.';
+        } else if (!isNative && !/^https:$/.test(location.protocol)) {
+          diag = 'افتح التطبيق من رابط GitHub Pages (HTTPS) أو استخدم الرقم السري الاحتياطي.';
+        }
+        if (errEl) errEl.textContent = diag;
+        showToast(diag);
         return;
       }
       try {
