@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#f6f4f0" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -71,12 +71,22 @@
     html, body {
       margin: 0;
       padding: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: clip !important;
       font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
       background: var(--ambient-bg), var(--bg-page);
       background-attachment: fixed;
       color: var(--text-main);
       font-size: 16px;
       -webkit-font-smoothing: antialiased;
+    }
+    #appShell, main.tab-panel, header, .c2-hero, .c2-punch-shell, .c2-card {
+      max-width: 100%;
+      min-width: 0;
+    }
+    #appShell {
+      overflow-x: clip;
     }
 
     .app-surface {
@@ -318,13 +328,14 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 6px;
       background: rgba(255,255,255,0.92);
       border: 1px solid rgba(255,255,255,0.95);
       border-radius: 999px;
-      padding: 10px 14px;
+      padding: 9px 10px;
       font-weight: 800;
-      font-size: 15px;
+      font-size: clamp(13px, 3.6vw, 15px);
+      white-space: nowrap;
       color: #14141a;
       box-shadow: 0 6px 18px rgba(20,20,26,0.05);
     }
@@ -378,11 +389,12 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 6px;
       border-radius: 999px;
-      padding: 13px 12px;
+      padding: 12px 8px;
       font-weight: 900;
-      font-size: 16px;
+      font-size: clamp(14px, 4vw, 16px);
+      white-space: nowrap;
       color: #ffffff;
       background: linear-gradient(135deg, #169f84 0%, #32c9ab 100%);
       box-shadow: 0 8px 20px rgba(22,159,132,0.32);
@@ -392,11 +404,12 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 6px;
       border-radius: 999px;
-      padding: 13px 12px;
+      padding: 12px 8px;
       font-weight: 900;
-      font-size: 16px;
+      font-size: clamp(14px, 4vw, 16px);
+      white-space: nowrap;
       color: #ffffff;
       background: linear-gradient(135deg, #eb6952 0%, #d94638 100%);
       box-shadow: 0 8px 20px rgba(217,70,56,0.30);
@@ -454,8 +467,9 @@
     }
     .c2-mic-waves {
       position: absolute;
-      width: 310px;
-      height: 112px;
+      width: min(290px, 88vw);
+      max-width: 90vw;
+      height: 104px;
       left: 50%;
       top: 50%;
       transform: translate(-50%, -50%);
@@ -498,10 +512,11 @@
       .bottom-nav {
         background: rgba(255,255,255,0.97) !important;
         border-radius: 999px !important;
-        left: 12px !important;
-        right: 12px !important;
+        left: 10px !important;
+        right: 10px !important;
         bottom: 10px !important;
-        padding: 9px 10px !important;
+        max-width: calc(100vw - 20px) !important;
+        padding: 8px 6px !important;
         border: 1px solid rgba(20,20,26,0.05) !important;
         box-shadow: 0 14px 36px rgba(20,20,26,0.10) !important;
       }
@@ -540,6 +555,9 @@
           <span>فتح بالبصمة الآن</span>
         </button>
         <p id="bioLockError" class="text-rose-500 text-sm font-bold min-h-[20px]"></p>
+        <button type="button" id="resetDeviceBioBtn" class="w-full py-2 rounded-full text-xs font-bold text-cyan-700 hover:opacity-80 transition">
+          إعادة ربط البصمة على هذا الجهاز
+        </button>
         <button type="button" id="showPinFallbackBtn" class="w-full py-2.5 rounded-full text-sm font-bold app-muted border hover:opacity-80 transition" style="border-color: var(--border);">
           الدخول بالرقم السري (احتياطي)
         </button>
@@ -4840,47 +4858,71 @@ function doPost(e) {
         if (tPri) tPri.textContent = 'تم';
       }
     }
-    // ---- DEVICE BIOMETRIC / SCREEN-LOCK VERIFICATION (WebAuthn Platform Authenticator) ----
+    // ---- DEVICE BIOMETRIC / SCREEN-LOCK VERIFICATION (Per-Device WebAuthn) ----
+    const DEVICE_BIO_KEY = 'myworkhub_device_bio_cred_v1';
+    function getDeviceBioCredId() {
+      try { return localStorage.getItem(DEVICE_BIO_KEY) || ''; } catch (e) { return ''; }
+    }
+    function setDeviceBioCredId(val) {
+      try {
+        if (val) localStorage.setItem(DEVICE_BIO_KEY, val);
+        else localStorage.removeItem(DEVICE_BIO_KEY);
+      } catch (e) {}
+    }
     function bytesToB64(buf) {
-      return btoa(String.fromCharCode(...new Uint8Array(buf)));
+      return btoa(Array.from(new Uint8Array(buf), (b) => String.fromCharCode(b)).join(''));
     }
     function b64ToBytes(b64) {
       return Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
     }
 
     async function verifyDeviceBiometricForPunch() {
-      // Fallback safely if WebAuthn is unsupported (e.g., restricted preview iframe)
-      if (!window.PublicKeyCredential || !navigator.credentials || !/^https:$/.test(location.protocol)) {
-        const entered = window.prompt ? null : null;
-        showToast('بصمة الجهاز تشتغل على رابط GitHub Pages HTTPS — تم فتح تبويب البصمة');
-        return true;
+      const errEl = document.getElementById('bioLockError');
+      if (!window.PublicKeyCredential || !navigator.credentials) {
+        const msg = 'المتصفح الحالي لا يدعم البصمة — استخدم الرقم السري الاحتياطي.';
+        showToast(msg);
+        if (errEl) errEl.textContent = msg;
+        return 'fallback_pin';
+      }
+      if (!/^https:$/.test(location.protocol) && location.hostname !== 'localhost') {
+        const msg = 'البصمة تشتغل فقط على رابط HTTPS (مثل GitHub Pages).';
+        showToast(msg);
+        if (errEl) errEl.textContent = msg;
+        return 'fallback_pin';
       }
       try {
         const supported = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
         if (!supported) {
-          showToast('الجهاز الحالي مش مفعل عليه بصمة/Windows Hello — تم فتح البصمة بالرقم السري');
+          const msg = 'الجهاز الحالي غير مفعّل عليه بصمة أو Windows Hello — استخدم الرقم السري.';
+          showToast(msg);
+          if (errEl) errEl.textContent = msg;
           return 'fallback_pin';
         }
-        if (!state.bioCredId) {
+        const savedId = getDeviceBioCredId();
+        if (!savedId) {
           const challenge = crypto.getRandomValues(new Uint8Array(32));
           const userId = crypto.getRandomValues(new Uint8Array(16));
+          const rpObj = { name: 'مركز الإدارة اليومي' };
+          if (location.hostname && !/^\d+\.\d+\.\d+\.\d+$/.test(location.hostname)) {
+            rpObj.id = location.hostname;
+          }
           const cred = await navigator.credentials.create({
             publicKey: {
               challenge,
-              rp: { name: 'مركز الإدارة اليومي', id: location.hostname },
-              user: { id: userId, name: 'owner@myworkhub', displayName: 'صاحب التطبيق' },
+              rp: rpObj,
+              user: { id: userId, name: 'owner@myworkhub', displayName: 'مستر ريمون' },
               pubKeyCredParams: [{ alg: -7, type: 'public-key' }, { alg: -257, type: 'public-key' }],
               authenticatorSelection: {
                 authenticatorAttachment: 'platform',
-                userVerification: 'required'
+                userVerification: 'required',
+                residentKey: 'preferred'
               },
               timeout: 60000
             }
           });
           if (cred && cred.rawId) {
-            state.bioCredId = bytesToB64(cred.rawId);
-            saveState();
-            showToast('تم ربط بصمة جهازك بنجاح ✅');
+            setDeviceBioCredId(bytesToB64(cred.rawId));
+            showToast('تم ربط بصمة هذا الجهاز بنجاح ✅');
             return true;
           }
           return false;
@@ -4889,7 +4931,7 @@ function doPost(e) {
           const assertion = await navigator.credentials.get({
             publicKey: {
               challenge,
-              allowCredentials: [{ id: b64ToBytes(state.bioCredId), type: 'public-key' }],
+              allowCredentials: [{ id: b64ToBytes(savedId), type: 'public-key' }],
               userVerification: 'required',
               timeout: 60000
             }
@@ -4897,16 +4939,23 @@ function doPost(e) {
           return Boolean(assertion);
         }
       } catch (e) {
-        if (e && (e.name === 'NotAllowedError' || e.name === 'AbortError')) {
-          showToast('تم إلغاء التحقق ببصمة الجهاز');
+        const ename = e && e.name ? e.name : 'Error';
+        if (ename === 'NotAllowedError' || ename === 'AbortError') {
+          const msg = 'تم إلغاء البصمة أو لم تتعرف على الجهاز. لو كنت مغير جهاز/متصفح اضغط «إعادة ربط البصمة».';
+          showToast(msg);
+          if (errEl) errEl.textContent = msg;
           return false;
         }
-        // If stored credential belongs to another origin/device, reset cleanly and allow retry
-        if (state.bioCredId && e && e.name === 'InvalidStateError') {
-          state.bioCredId = '';
-          saveState();
+        if (ename === 'InvalidStateError' || ename === 'NotFoundError') {
+          setDeviceBioCredId('');
+          const msg = 'تم مسح الربط القديم — اضغط «فتح بالبصمة الآن» لربط بصمة هذا الجهاز من جديد.';
+          showToast(msg);
+          if (errEl) errEl.textContent = msg;
+          return false;
         }
-        showToast('تعذّر التحقق بالبصمة — استخدم الرقم السري');
+        const msg = `تعذّر التحقق بالبصمة (${ename}) — يمكنك إعادة ربطها أو استخدام الرقم السري.`;
+        showToast(msg);
+        if (errEl) errEl.textContent = msg;
         return 'fallback_pin';
       }
     }
@@ -4985,6 +5034,12 @@ function doPost(e) {
     }
 
     document.getElementById('bioUnlockBtn')?.addEventListener('click', unlockWithDeviceBiometric);
+    document.getElementById('resetDeviceBioBtn')?.addEventListener('click', () => {
+      setDeviceBioCredId('');
+      const errEl = document.getElementById('bioLockError');
+      if (errEl) errEl.textContent = 'تم مسح الربط القديم — اضغط «فتح بالبصمة الآن» لربط بصمة هذا الجهاز.';
+      showToast('تم تصفير ربط البصمة على هذا الجهاز — اربطها الآن');
+    });
     document.getElementById('showPinFallbackBtn')?.addEventListener('click', () => {
       document.getElementById('bioUnlockPanel')?.classList.add('hidden');
       document.getElementById('pinFallbackPanel')?.classList.remove('hidden');
