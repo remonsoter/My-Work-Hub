@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-theme="light">
+<html lang="ar" dir="rtl" data-theme="amoled" data-accent="orange">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#f6f4f0" />
+  <meta name="theme-color" content="#0a0a0c" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="مركز الإدارة" />
@@ -535,6 +535,365 @@
       }
     }
     /* === END CONCEPT #2 === */
+    /* === NEON BENTO THEME (from user's App.html & screenshot) === */
+    [data-accent="yellow"] { --accent: #dfff38; --accent-ink: #0b0b0b; --accent-glow: rgba(223,255,56,.38); --accent-soft: rgba(223,255,56,.16); }
+    [data-accent="green"]  { --accent: #2ee86a; --accent-ink: #06140b; --accent-glow: rgba(46,232,106,.38); --accent-soft: rgba(46,232,106,.16); }
+    [data-accent="orange"] { --accent: #ff7a1a; --accent-ink: #1a0a02; --accent-glow: rgba(255,122,26,.40); --accent-soft: rgba(255,122,26,.16); }
+
+    :root, [data-theme="amoled"], [data-theme="dark"] {
+      --bg-page: #0a0a0c;
+      --bg-surface: #1a1a1f;
+      --bg-elevated: #242429;
+      --bg-input: #141418;
+      --border: rgba(255,255,255,.11);
+      --text-main: #f7f7f8;
+      --text-muted: #9a9aa3;
+      --text-soft: #6a6a75;
+      --contrast-bg: #ffffff;
+      --contrast-text: #0a0a0c;
+      --contrast-muted: #666670;
+      --shadow-card: 0 8px 26px rgba(0,0,0,.45);
+      --nav-bg: rgba(22,22,26,.96);
+      --ambient-bg: radial-gradient(ellipse 75% 40% at 15% 0%, var(--accent-soft), transparent 68%);
+    }
+    [data-theme="light"] {
+      --bg-page: #f4f4f5;
+      --bg-surface: #ffffff;
+      --bg-elevated: #ececef;
+      --bg-input: #ededf0;
+      --border: rgba(0,0,0,.09);
+      --text-main: #0a0a0c;
+      --text-muted: #6b6b75;
+      --text-soft: #9a9aa3;
+      --contrast-bg: #0a0a0c;
+      --contrast-text: #ffffff;
+      --contrast-muted: #a1a1aa;
+      --shadow-card: 0 6px 20px rgba(0,0,0,.08);
+      --nav-bg: rgba(255,255,255,.96);
+      --ambient-bg: radial-gradient(ellipse 75% 40% at 15% 0%, var(--accent-soft), transparent 68%);
+    }
+
+    /* Accent 3-dot switcher pill */
+    .nb-accent-switcher {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 8px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+    }
+    .nb-accent-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      border: 2px solid transparent;
+      padding: 0;
+      transition: transform .18s, border-color .18s;
+    }
+    .nb-accent-dot.active {
+      border-color: var(--text-main);
+      transform: scale(1.16);
+    }
+    .nb-accent-dot[data-a="yellow"] { background: #dfff38; }
+    .nb-accent-dot[data-a="green"]  { background: #2ee86a; }
+    .nb-accent-dot[data-a="orange"] { background: #ff7a1a; }
+
+    /* Neon Bento Hero Card */
+    .nb-hero {
+      background: var(--accent) !important;
+      color: var(--accent-ink) !important;
+      border-radius: 28px !important;
+      padding: 20px !important;
+      border: none !important;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 12px 32px var(--accent-glow) !important;
+    }
+    .nb-hero::before {
+      content: '';
+      position: absolute;
+      top: -32%;
+      left: -14%;
+      width: 165px;
+      height: 165px;
+      background: radial-gradient(circle, rgba(255,255,255,.24), transparent 70%);
+      border-radius: 999px;
+      pointer-events: none;
+    }
+    .nb-hero-bubble {
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      background: rgba(0,0,0,.15);
+      color: var(--accent-ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      font-weight: 900;
+      flex-shrink: 0;
+      transition: transform .18s;
+    }
+    .nb-hero-bubble:active { transform: rotate(-35deg) scale(.92); }
+    .nb-hero-pill {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      background: rgba(0,0,0,.14);
+      border: 1px solid rgba(0,0,0,.06);
+      border-radius: 14px;
+      padding: 9px 10px;
+      font-size: clamp(12.5px, 3.4vw, 14px);
+      font-weight: 800;
+      color: var(--accent-ink);
+      white-space: nowrap;
+    }
+    .nb-hero-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--accent-ink);
+      flex-shrink: 0;
+    }
+    .nb-progress-box {
+      background: rgba(0,0,0,.14);
+      border: 1px solid rgba(0,0,0,.06);
+      border-radius: 16px;
+      padding: 12px 14px;
+      color: var(--accent-ink);
+    }
+    .nb-progress-track {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(0,0,0,.16);
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .nb-progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--accent-ink);
+      transition: width .45s cubic-bezier(.22,1,.36,1);
+    }
+
+    /* Neon Bento Punch Bar */
+    .nb-punch-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 8px;
+      box-shadow: var(--shadow-card);
+    }
+    .nb-punch-in {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 13px 10px;
+      border-radius: 14px;
+      font-weight: 900;
+      font-size: 16px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      box-shadow: 0 6px 18px var(--accent-glow);
+      white-space: nowrap;
+      transition: transform .14s;
+    }
+    .nb-punch-out {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 13px 10px;
+      border-radius: 14px;
+      font-weight: 900;
+      font-size: 16px;
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+      transition: transform .14s;
+    }
+    .nb-punch-in:active, .nb-punch-out:active { transform: scale(.96); }
+
+    /* Neon Bento 2x2 KPI Grid */
+    .nb-bento {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .nb-bento-card {
+      border-radius: 22px;
+      padding: 15px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 118px;
+      cursor: pointer;
+      transition: transform .15s;
+    }
+    .nb-bento-card:active { transform: scale(.97); }
+    .nb-bento-card.contrast {
+      background: var(--contrast-bg);
+      color: var(--contrast-text);
+      border: none;
+    }
+    .nb-bento-ico {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+    .nb-bento-card.contrast .nb-bento-ico { background: rgba(0,0,0,.09); }
+    .nb-bento-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .nb-bento-card.contrast .nb-bento-badge {
+      background: rgba(0,0,0,.09);
+      color: var(--contrast-text);
+    }
+    .nb-bento-num { font-size: 28px; font-weight: 900; line-height: 1; letter-spacing: -.5px; }
+    .nb-bento-lbl { font-size: 12.5px; color: var(--text-muted); font-weight: 700; margin-top: 5px; }
+    .nb-bento-card.contrast .nb-bento-lbl { color: var(--contrast-muted); }
+
+    /* Neon Bento Floating AI Mic Orb */
+    .c2-mic-orb {
+      width: 58px !important;
+      height: 58px !important;
+      left: 16px !important;
+      right: auto !important;
+      bottom: 86px !important;
+      transform: none !important;
+      border-radius: 999px !important;
+      background: var(--accent) !important;
+      color: var(--accent-ink) !important;
+      border: 3px solid var(--bg-page) !important;
+      box-shadow: 0 0 0 5px var(--accent-soft), 0 10px 26px var(--accent-glow) !important;
+      overflow: visible !important;
+    }
+    .c2-mic-orb.listening {
+      background: #ef4444 !important;
+      color: #ffffff !important;
+    }
+    .c2-mic-waves, .c2-mic-label { display: none !important; }
+    .c2-mic-sparkle {
+      top: -6px !important;
+      left: -6px !important;
+      width: 24px !important;
+      height: 24px !important;
+      background: linear-gradient(135deg,#fff,#ffe9a8) !important;
+      border: 2px solid var(--bg-page) !important;
+      font-size: 12px;
+      color: #14141a;
+    }
+    .nb-mic-ai-tag {
+      position: absolute;
+      top: -5px;
+      right: -10px;
+      background: var(--accent-ink);
+      color: var(--accent);
+      font-size: 9px;
+      font-weight: 900;
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1.5px solid var(--bg-page);
+      letter-spacing: .5px;
+      z-index: 4;
+    }
+    .nb-mic-pulse {
+      position: absolute;
+      inset: -5px;
+      border-radius: 999px;
+      border: 2px solid var(--accent);
+      opacity: .55;
+      animation: nbMicPulse 2s ease-out infinite;
+      pointer-events: none;
+    }
+    @keyframes nbMicPulse {
+      0% { transform: scale(1); opacity: .55; }
+      100% { transform: scale(1.52); opacity: 0; }
+    }
+
+    /* Neon Bento Expanding Bottom Capsule Nav */
+    @media (max-width: 1023px) {
+      #mobileBottomNav {
+        left: 50% !important;
+        right: auto !important;
+        transform: translateX(-50%) !important;
+        bottom: 12px !important;
+        width: auto !important;
+        max-width: calc(100vw - 24px) !important;
+        background: var(--nav-bg) !important;
+        border: 1px solid var(--border) !important;
+        border-radius: 22px !important;
+        padding: 6px !important;
+        gap: 4px !important;
+        box-shadow: 0 14px 36px rgba(0,0,0,.42) !important;
+        justify-content: center !important;
+      }
+      #mobileBottomNav .mnav-btn {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: center !important;
+        height: 46px !important;
+        padding: 0 13px !important;
+        border-radius: 15px !important;
+        color: var(--text-muted) !important;
+        font-size: 12px !important;
+        font-weight: 900 !important;
+        white-space: nowrap !important;
+        gap: 0 !important;
+        transition: background .25s ease, color .2s ease, transform .14s ease !important;
+      }
+      #mobileBottomNav .mnav-btn span {
+        max-width: 0;
+        opacity: 0;
+        overflow: hidden;
+        display: inline-block;
+        margin-inline-start: 0;
+        transition: max-width .28s ease, opacity .2s ease, margin-inline-start .28s ease;
+      }
+      #mobileBottomNav .mnav-btn.nb-active {
+        background: var(--accent) !important;
+        color: var(--accent-ink) !important;
+        box-shadow: 0 6px 18px var(--accent-glow) !important;
+      }
+      #mobileBottomNav .mnav-btn.nb-active span {
+        max-width: 82px;
+        opacity: 1;
+        margin-inline-start: 7px;
+      }
+    }
+    /* Match lockScreen primary button & icon ring to active Neon accent */
+    #bioUnlockBtn {
+      background: var(--accent) !important;
+      color: var(--accent-ink) !important;
+      box-shadow: 0 10px 26px var(--accent-glow) !important;
+    }
+    #lockScreen .w-20.h-20 {
+      background: var(--accent) !important;
+      color: var(--accent-ink) !important;
+      box-shadow: 0 10px 26px var(--accent-glow) !important;
+    }
+    /* === END NEON BENTO === */
   </style>
 </head>
 <body class="min-h-screen">
@@ -656,6 +1015,11 @@
         </div>
 
         <div class="flex items-center gap-2 shrink-0">
+          <div class="nb-accent-switcher" role="group" aria-label="لون الثيم">
+            <button type="button" class="nb-accent-dot" data-a="yellow" title="أصفر نيون" aria-label="أصفر نيون"></button>
+            <button type="button" class="nb-accent-dot" data-a="green" title="أخضر نيون" aria-label="أخضر نيون"></button>
+            <button type="button" class="nb-accent-dot active" data-a="orange" title="برتقالي نيون" aria-label="برتقالي نيون"></button>
+          </div>
           <button type="button" id="mobileThemeCycleBtn" class="lg:hidden app-elevated px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
             <i data-lucide="palette" class="w-4 h-4 text-cyan-400"></i>
             <span id="mobileThemeLabel">أموليد</span>
@@ -698,106 +1062,109 @@
 
       <!-- TAB 1: TASKS -->
       <main id="tab-tasks" class="tab-panel p-4 sm:p-6 max-w-6xl mx-auto space-y-5 fade-in">
-        <!-- Concept #2: Soft Pastel Welcome Hero Card -->
-        <section id="fluidHeroCard" class="c2-hero space-y-3.5">
-          <div class="flex items-center justify-between gap-3">
-            <div class="space-y-0.5 min-w-0">
-              <div id="heroGreeting" class="text-[26px] sm:text-3xl font-black leading-tight tracking-tight">أهلاً، مستر ريمون! 👋</div>
-              <div class="text-[15px] font-semibold opacity-75">يومك مليء بالنشاط والإنتاجية</div>
+        <!-- Neon Bento Hero Card -->
+        <section id="fluidHeroCard" class="nb-hero space-y-3">
+          <div class="relative z-10 flex items-start justify-between gap-3">
+            <div>
+              <div class="text-[13px] font-extrabold opacity-75">صباح الخير،</div>
+              <div id="heroGreeting" class="text-[28px] font-black leading-tight tracking-tight">ريمون 👋</div>
             </div>
-            <div class="c2-avatar" aria-hidden="true">
-              <i data-lucide="user" class="w-7 h-7"></i>
-              <span class="c2-avatar-dot"></span>
-            </div>
+            <button type="button" id="heroBubbleStatsBtn" class="nb-hero-bubble" title="التقارير" aria-label="التقارير">↗</button>
           </div>
 
-          <div class="grid grid-cols-2 gap-2.5">
-            <div class="c2-stat-pill">
-              <span class="w-3 h-3 rounded-full shrink-0" style="background:#24c39a;"></span>
+          <div class="relative z-10 grid grid-cols-2 gap-2">
+            <div class="nb-hero-pill">
+              <span class="nb-hero-dot"></span>
               <span><span id="heroEssCount">0</span> مهام متبقية</span>
             </div>
-            <div class="c2-stat-pill">
-              <span class="w-3 h-3 rounded-full shrink-0" style="background:#ff9356;"></span>
-              <span><span id="heroOrdersCount">0</span> أوردرات جارية</span>
+            <div class="nb-hero-pill">
+              <span class="nb-hero-dot"></span>
+              <span><span id="heroOrdersCount">0</span> أوردر جاري</span>
             </div>
           </div>
 
-          <div class="c2-progress-box">
-            <div class="flex items-center justify-between text-[15px] font-extrabold">
-              <span id="heroProgressLabel">اكتمال مهام اليوم: 0%</span>
-              <span class="text-xs font-bold opacity-65"><span id="heroStaleCount">0</span> أصناف قديمة</span>
+          <div class="relative z-10 nb-progress-box">
+            <div class="flex items-center justify-between text-[13.5px] font-extrabold">
+              <span id="heroProgressLabel">اكتمال اليوم: 0%</span>
+              <span id="heroProgressFrac" class="opacity-75">0 من 0</span>
             </div>
-            <div class="c2-progress-track">
-              <div id="heroProgressFill" class="c2-progress-fill" style="width:0%;"></div>
+            <div class="nb-progress-track">
+              <div id="heroProgressFill" class="nb-progress-fill" style="width:0%;"></div>
             </div>
           </div>
         </section>
 
-        <!-- Concept #2: Dual Pill Fingerprint Punch Bar -->
-        <section class="c2-punch-shell" aria-label="تسجيل الحضور والانصراف">
-          <button type="button" id="heroQuickPunchBtn" class="c2-punch-in">
-            <i data-lucide="fingerprint" class="w-6 h-6"></i>
-            <span>تسجيل حضور</span>
+        <!-- Neon Bento Dual Punch Bar (In-Place Biometric Punch) -->
+        <section class="nb-punch-bar" aria-label="تسجيل الحضور والانصراف">
+          <button type="button" id="heroQuickPunchBtn" class="nb-punch-in">
+            <i data-lucide="log-in" class="w-5 h-5"></i>
+            <span>حضور</span>
           </button>
-          <button type="button" id="heroQuickPunchOutBtn" class="c2-punch-out">
-            <i data-lucide="fingerprint" class="w-6 h-6"></i>
-            <span>تسجيل انصراف</span>
+          <button type="button" id="heroQuickPunchOutBtn" class="nb-punch-out">
+            <i data-lucide="log-out" class="w-5 h-5"></i>
+            <span>انصراف</span>
           </button>
         </section>
 
-        <!-- Concept #2: Core Task Card -->
-        <section class="c2-card space-y-2.5">
-          <div class="flex items-center justify-between gap-2">
-            <h2 class="text-[18px] font-black">المهام الأساسية</h2>
-            <div class="flex items-center gap-1.5">
-              <button type="button" id="heroQuickScanBtn" class="c2-chip gap-1 hover:opacity-80">
-                <i data-lucide="camera" class="w-3.5 h-3.5"></i>صورة
-              </button>
-              <button type="button" id="heroQuickBriefBtn" class="c2-chip gap-1 hover:opacity-80">
-                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>ملخص
-              </button>
+        <!-- Neon Bento 2x2 KPI Grid -->
+        <section class="nb-bento">
+          <div class="nb-bento-card" onclick="document.getElementById('taskSearchInput')?.focus()">
+            <div class="flex items-center justify-between">
+              <div class="nb-bento-ico">📋</div>
+              <span class="nb-bento-badge"><span id="heroStaleCount">0</span> قديم</span>
+            </div>
+            <div>
+              <div id="nbTotalTasks" class="nb-bento-num">0</div>
+              <div class="nb-bento-lbl">إجمالي المهام</div>
             </div>
           </div>
-          <div class="flex items-center justify-between gap-2 flex-wrap">
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="w-6 h-6 rounded-full flex items-center justify-center shrink-0" style="background:#e6f9f4;color:#169f84;">
-                <i data-lucide="check" class="w-4 h-4"></i>
-              </span>
-              <span id="heroTopTaskTitle" class="font-bold text-[15.5px] truncate">مراجعة تسليمات المخزون</span>
+          <div class="nb-bento-card contrast" onclick="switchTab('tasks')">
+            <div class="flex items-center justify-between">
+              <div class="nb-bento-ico">✅</div>
+              <span class="nb-bento-badge" id="nbDonePct">+0%</span>
             </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <span id="heroTopTaskTime" class="c2-chip">اليوم</span>
-              <span id="heroTopTaskPri" class="c2-chip">عاجل</span>
+            <div>
+              <div id="nbDoneTasks" class="nb-bento-num">0</div>
+              <div class="nb-bento-lbl">مهام مكتملة</div>
+            </div>
+          </div>
+          <div class="nb-bento-card contrast" onclick="switchTab('tasks')">
+            <div class="flex items-center justify-between">
+              <div class="nb-bento-ico">⏳</div>
+              <span class="nb-bento-badge">عاجل</span>
+            </div>
+            <div>
+              <div id="nbUrgentTasks" class="nb-bento-num">0</div>
+              <div class="nb-bento-lbl">مهام عاجلة</div>
+            </div>
+          </div>
+          <div class="nb-bento-card" onclick="switchTab('reports')">
+            <div class="flex items-center justify-between">
+              <div class="nb-bento-ico">⚡</div>
+              <span id="heroPerfBadge" class="nb-bento-badge">ممتاز</span>
+            </div>
+            <div>
+              <div id="nbRateVal" class="nb-bento-num">0%</div>
+              <div class="nb-bento-lbl">معدل الإنجاز</div>
             </div>
           </div>
         </section>
 
-        <!-- Concept #2: 2-Column Highlight Cards -->
-        <section class="grid grid-cols-2 gap-3">
-          <div class="c2-card flex flex-col justify-between min-h-[126px]">
-            <div class="text-[16px] font-black">الأوردرات اليوم</div>
-            <div class="flex items-end justify-between gap-2 mt-2">
-              <span id="heroOrdersBig" class="text-[36px] font-black leading-none">0</span>
-              <span id="heroOrdersBadge" class="c2-chip">نشط</span>
-            </div>
+        <!-- Discreet Quick Actions Row (Preserves Scan + Voice Brief IDs) -->
+        <div class="flex items-center justify-between gap-2 px-1">
+          <div class="text-sm font-black">أوردرات اليوم: <span id="heroOrdersBig" style="color:var(--accent);">0</span> <span id="heroOrdersBadge" class="app-muted text-xs font-bold mr-1"></span></div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="heroQuickScanBtn" class="app-elevated px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5">
+              <i data-lucide="camera" class="w-3.5 h-3.5"></i>صورة
+            </button>
+            <button type="button" id="heroQuickBriefBtn" class="app-elevated px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>ملخص
+            </button>
           </div>
-          <div class="c2-card flex flex-col justify-between min-h-[126px]">
-            <div class="text-[16px] font-black">أداء اليوم</div>
-            <div class="flex items-end justify-between gap-2 mt-2">
-              <span id="heroPerfBadge" class="c2-chip">ممتاز</span>
-              <svg viewBox="0 0 92 42" class="w-24 h-10 shrink-0" aria-hidden="true">
-                <defs>
-                  <linearGradient id="c2SparkGrad" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0%" stop-color="#ff9356" />
-                    <stop offset="50%" stop-color="#9e7eff" />
-                    <stop offset="100%" stop-color="#24c39a" />
-                  </linearGradient>
-                </defs>
-                <path d="M2,34 C16,14 26,38 42,20 C56,6 68,32 90,8" fill="none" stroke="url(#c2SparkGrad)" stroke-width="3.5" stroke-linecap="round" />
-              </svg>
-            </div>
-          </div>
-        </section>
+        </div>
+        <span id="heroTopTaskTitle" class="hidden"></span>
+        <span id="heroTopTaskTime" class="hidden"></span>
+        <span id="heroTopTaskPri" class="hidden"></span>
 
         <!-- Quick Add Task -->
         <section class="app-surface rounded-3xl p-4 sm:p-5">
@@ -1317,7 +1684,9 @@
         <path d="M18.5 3.5L19.4 5.8L21.7 6.7L19.4 7.6L18.5 9.9L17.6 7.6L15.3 6.7L17.6 5.8L18.5 3.5Z" fill="#f7dc6f" />
       </svg>
     </span>
-    <i data-lucide="mic" class="w-11 h-11 drop-shadow"></i>
+    <span class="nb-mic-pulse" aria-hidden="true"></span>
+    <span class="nb-mic-ai-tag" aria-hidden="true">AI</span>
+    <i data-lucide="mic" class="w-7 h-7"></i>
     <span class="c2-mic-label">تحدّث الآن</span>
   </button>
 
@@ -1597,7 +1966,7 @@
       const y1 = offsetDay(today, -1);
       const y3 = offsetDay(today, -3);
       return {
-        theme: 'light',
+        theme: 'amoled',
         pin: '25102026',
         salary: 12400,
         searchWindowDays: 25,
@@ -1852,13 +2221,14 @@
 
       document.querySelectorAll('.nav-btn').forEach((b) => {
         const active = b.dataset.tab === tab;
-        b.style.background = active ? 'rgba(6,182,212,0.16)' : 'transparent';
-        b.style.color = active ? '#22d3ee' : 'var(--text-muted)';
-        b.style.border = active ? '1px solid rgba(34,211,238,0.4)' : '1px solid transparent';
+        b.style.background = active ? 'var(--accent)' : 'transparent';
+        b.style.color = active ? 'var(--accent-ink)' : 'var(--text-muted)';
+        b.style.border = active ? '1px solid transparent' : '1px solid transparent';
       });
       document.querySelectorAll('.mnav-btn').forEach((b) => {
         const active = b.dataset.tab === tab;
-        b.style.color = active ? '#22d3ee' : 'var(--text-muted)';
+        b.classList.toggle('nb-active', active);
+        b.style.color = '';
       });
 
       if (tab === 'reports') renderCharts();
@@ -4908,7 +5278,7 @@ function doPost(e) {
 
     function updateFluidHero() {
       const gEl = document.getElementById('heroGreeting');
-      if (gEl) gEl.textContent = 'أهلاً، مستر ريمون! 👋';
+      if (gEl) gEl.textContent = 'ريمون 👋';
       const activeTasks = state.tasks.filter((t) => t.status !== 'done' && t.status !== 'cancelled');
       const doneTasks = state.tasks.filter((t) => t.status === 'done');
       const totalTasks = activeTasks.length + doneTasks.length;
@@ -4932,7 +5302,19 @@ function doPost(e) {
       if (eEl) eEl.textContent = activeTasks.length;
       if (oEl) oEl.textContent = ords;
       if (sEl) sEl.textContent = st;
-      if (pLbl) pLbl.textContent = `اكتمال مهام اليوم: ${pct}%`;
+      if (pLbl) pLbl.textContent = `اكتمال اليوم: ${pct}%`;
+      const fracEl = document.getElementById('heroProgressFrac');
+      if (fracEl) fracEl.textContent = `${doneTasks.length} من ${totalTasks}`;
+      const nbTot = document.getElementById('nbTotalTasks');
+      const nbDone = document.getElementById('nbDoneTasks');
+      const nbUrg = document.getElementById('nbUrgentTasks');
+      const nbRate = document.getElementById('nbRateVal');
+      const nbDonePct = document.getElementById('nbDonePct');
+      if (nbTot) nbTot.textContent = totalTasks;
+      if (nbDone) nbDone.textContent = doneTasks.length;
+      if (nbUrg) nbUrg.textContent = activeTasks.filter((t) => t.priority === 'essential').length;
+      if (nbRate) nbRate.textContent = `${pct}%`;
+      if (nbDonePct) nbDonePct.textContent = `+${pct}%`;
       if (pFill) pFill.style.width = `${pct}%`;
       if (bigOrd) bigOrd.textContent = ords;
       if (ordBadge) ordBadge.textContent = ords > 0 ? 'جارٍ اليوم' : 'لا يوجد';
@@ -5237,12 +5619,52 @@ function doPost(e) {
       if (errEl) errEl.textContent = '';
     };
 
+    // ---- NEON BENTO ACCENT SWITCHER & RTL SWIPE ----
+    function applyAccent(a) {
+      const valid = ['yellow', 'green', 'orange'].includes(a) ? a : 'orange';
+      document.documentElement.setAttribute('data-accent', valid);
+      document.querySelectorAll('.nb-accent-dot').forEach((d) => d.classList.toggle('active', d.dataset.a === valid));
+      try { localStorage.setItem('myworkhub_accent', valid); } catch (e) {}
+    }
+    document.querySelectorAll('.nb-accent-dot').forEach((dot) => {
+      dot.addEventListener('click', () => applyAccent(dot.dataset.a));
+    });
+    document.getElementById('heroBubbleStatsBtn')?.addEventListener('click', () => switchTab('reports'));
+    try { applyAccent(localStorage.getItem('myworkhub_accent') || 'orange'); } catch (e) { applyAccent('orange'); }
+
+    // RTL swipe between the 5 main tabs (right = next, left = prev)
+    (function initRtlTabSwipe() {
+      const tabOrder = ['tasks', 'quotes', 'orders', 'attendance', 'reports'];
+      const excludeSel = 'button, input, textarea, select, label, table, .chips, #mobileBottomNav, #globalMicBtn, [role="dialog"]';
+      let sx = 0, sy = 0, tracking = false;
+      document.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) { tracking = false; return; }
+        if (!document.getElementById('lockScreen')?.classList.contains('hidden')) { tracking = false; return; }
+        if (e.target.closest(excludeSel)) { tracking = false; return; }
+        tracking = true;
+        sx = e.touches[0].clientX;
+        sy = e.touches[0].clientY;
+      }, { passive: true });
+      document.addEventListener('touchend', (e) => {
+        if (!tracking) return;
+        tracking = false;
+        const t = e.changedTouches[0];
+        const dx = t.clientX - sx;
+        const dy = t.clientY - sy;
+        if (Math.abs(dx) >= 75 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          const curIdx = tabOrder.indexOf(activeTab);
+          if (dx > 0 && curIdx < tabOrder.length - 1) switchTab(tabOrder[curIdx + 1]);
+          else if (dx < 0 && curIdx > 0) switchTab(tabOrder[curIdx - 1]);
+        }
+      }, { passive: true });
+    })();
+
     // Boot
     carryOverTasks();
     updateOfflineQueueUI();
     renderStaleItemsReport();
     if (navigator.onLine) flushOfflineQueue(true);
-    applyTheme(state.theme || 'light');
+    applyTheme(state.theme || 'amoled');
     renderPinDots();
     tickClock();
     if (window.lucide) window.lucide.createIcons();
