@@ -3624,7 +3624,7 @@
     const INSTANT_VOICE_KINDS = new Set([
       'nav', 'open_guide', 'daily_brief', 'salary_info', 'orders_total',
       'filter_tasks', 'eval_price', 'compare_item', 'punch_in', 'punch_out',
-      'set_theme', 'set_tts', 'sync_sheet', 'export_backup', 'lock_app'
+      'set_theme', 'set_accent', 'set_tts', 'sync_sheet', 'export_backup', 'lock_app'
     ]);
 
     function openVoicePreview(parsed) {
@@ -3838,16 +3838,36 @@
           });
         }
         saveState(); switchTab('orders'); renderOrders(); renderTasks(); showToast('تمت إضافة الأوردر');
-      } else if (a.kind === 'update_task_status' && a.matchedTaskId) {
-        const t = state.tasks.find((x) => x.id === a.matchedTaskId);
+      } else if (a.kind === 'set_accent' && a.accent) {
+        if (typeof applyAccent === 'function') applyAccent(a.accent);
+        showToast('تم تغيير لون الثيم');
+      } else if (a.kind === 'update_task_status') {
+        let t = a.matchedTaskId ? state.tasks.find((x) => x.id === a.matchedTaskId) : null;
+        if (!t && (a.query || a.title)) {
+          const q = normalizeAr(a.query || a.title);
+          t = state.tasks.find((x) => normalizeAr(x.title).includes(q) || q.includes(normalizeAr(x.title)));
+        }
         if (t) {
           if (a.status) t.status = a.status;
           if (a.priority) t.priority = a.priority;
-          saveState(); renderTasks(); showToast(`تم تحديث «${t.title}»`);
+          saveState(); renderTasks(); if (typeof updateFluidHero === 'function') updateFluidHero();
+          showToast(`تم تحديث «${t.title}»`);
+        } else {
+          showToast('ملقتش مهمة بنفس الاسم — جرّب تكتبها أو تقول جزء أوضح من اسمها');
         }
-      } else if (a.kind === 'delete_task' && a.matchedTaskId) {
-        state.tasks = state.tasks.filter((x) => x.id !== a.matchedTaskId);
-        saveState(); renderTasks(); showToast('تم حذف المهمة');
+      } else if (a.kind === 'delete_task') {
+        let t = a.matchedTaskId ? state.tasks.find((x) => x.id === a.matchedTaskId) : null;
+        if (!t && (a.query || a.title)) {
+          const q = normalizeAr(a.query || a.title);
+          t = state.tasks.find((x) => normalizeAr(x.title).includes(q) || q.includes(normalizeAr(x.title)));
+        }
+        if (t) {
+          state.tasks = state.tasks.filter((x) => x.id !== t.id);
+          saveState(); renderTasks(); if (typeof updateFluidHero === 'function') updateFluidHero();
+          showToast(`تم حذف «${t.title}»`);
+        } else {
+          showToast('ملقتش مهمة بنفس الاسم للحذف');
+        }
       } else if (a.kind === 'clear_done_tasks') {
         state.tasks = state.tasks.filter((x) => x.status !== 'done');
         saveState(); renderTasks(); showToast('تم مسح المهام المكتملة');
@@ -3900,9 +3920,11 @@
         state.adjustments.unshift({ id: `adj-${Date.now()}`, type: a.adjType, amount: a.amount, date: todayKey(), note: a.note });
         saveState(); switchTab('attendance'); renderAttendance(); showToast('تم تسجيل الحركة');
       } else if (a.kind === 'punch_in') {
-        doPunch('in'); switchTab('attendance');
+        doPunch('in');
+        if (typeof updateFluidHero === 'function') updateFluidHero();
       } else if (a.kind === 'punch_out') {
-        doPunch('out'); switchTab('attendance');
+        doPunch('out');
+        if (typeof updateFluidHero === 'function') updateFluidHero();
       } else if (a.kind === 'manual_punch') {
         let rec = state.attendance.find((r) => r.date === a.date);
         if (!rec) { rec = { date: a.date, inTime: '', outTime: '', note: '' }; state.attendance.push(rec); }
@@ -3911,6 +3933,9 @@
       } else if (a.kind === 'salary_info') {
         switchTab('attendance'); renderAttendance();
       } else if (a.kind === 'orders_total') {
+        if (a.date && document.getElementById('ordersDateFilter')) {
+          document.getElementById('ordersDateFilter').value = a.date;
+        }
         switchTab('orders'); renderOrders();
       } else if (a.kind === 'copy_order' && a.supplier) {
         copyTextFallback(buildSupplierOrderText(a.supplier));
@@ -4211,7 +4236,7 @@
 3) افصل رقم السعر (الذي بعد "بـ / ب / بسعر") عن أرقام اسم الصنف (مثل ال14، ال16، 48ق).
 4) أعد JSON فقط بالهيكل التالي:
 {
-  "kind": "add_task|add_quote|eval_price|compare_item|add_order|update_task_status|delete_task|punch_in|punch_out|manual_punch|add_adjustment|add_alias|orders_total|salary_info|set_window|set_short_window|set_salary|set_reminder|nav|set_theme|set_tts|answer_only",
+  "kind": "add_task|add_quote|eval_price|compare_item|delete_last_quote|add_order|order_status|wa_order|copy_order|orders_total|update_task_status|delete_task|clear_done_tasks|filter_tasks|punch_in|punch_out|manual_punch|add_adjustment|salary_info|add_dept|add_supplier|add_pack|add_alias|set_window|set_short_window|set_salary|set_reminder|daily_brief|sync_sheet|export_backup|lock_app|nav|set_theme|set_accent|set_tts|answer_only",
   "title": "",
   "deptId": "",
   "priority": "essential|optional",
@@ -4235,6 +4260,10 @@
   "mins": null,
   "tab": "tasks|quotes|orders|attendance|reports",
   "theme": "amoled|dark|light",
+  "accent": "orange|green|yellow",
+  "name": "",
+  "essentialOnly": false,
+  "matchedTaskId": "",
   "enabled": true,
   "aiReply": "رد مصري طبيعي ومختصر ومفيد يُقرأ بصوت مسموع للمستخدم (وبالنسبة للعروض اذكر التقييم: حلو جداً / وسط / غالي / جديد، وأقل سعر ومتوسط 30 يوم إن وجد، واسأل: أحفظهولك ولا لأ؟)"
 }`;
